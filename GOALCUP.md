@@ -423,3 +423,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   → inspect #0294's family → Evidence → **Verify replay in this browser** (5 PASS / 0 FAIL) → Esc →
   Live world → seed 2, mutation 20%, radius 17 → Launch → pause. Completed with zero console errors;
   load-to-ready ≈ 336 ms including a 117 ms worker replay; live world reached tick 28 in ≈ 1.4 s.
+- After first load the app works fully offline (CDP network emulation: split, scrub and the
+  in-browser verify 5/0 all pass with `navigator.onLine === false`, zero external requests); the
+  default load also writes the replay recipe hash into the address bar so the bare URL is
+  shareable.

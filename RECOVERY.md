@@ -113,6 +113,22 @@ If something is off, these are the things that actually matter. Keep it short.
   Sanity check: run `npm run search && npm run freeze && npm run exhibit` twice and compare
   `sha256sum` of `evidence/search.json`, `evidence/validation.json`, `src/data/exhibit.json`.
 
+
+## QA hook (`window.__prom`)
+
+`src/ui/main.ts` exposes a small, side-effect-free diagnostic object for browser QA (it holds no
+secrets and is safe to ship):
+
+- `getState()` — ready/mode/split/tick/playing/speed/custom/reducedMotion/workerMs/splitMachines
+- `getPerf()` — worker ms + draw timings; `getMetrics()` — kept/restored branch metrics
+- `pause()`, `play()`, `seek(t)`, `setSplit(bool)`, `setMode('exhibit'|'live')`
+- `openDrawer()`, `closeDrawer()`, `verify()` (same five checks as the drawer button)
+- `locateDescendant(branch)` — first mutated descendant for the "back to first copy" check
+- `getLive()` — live tick/pop/births/mutations/extinct/metaCount/frames
+
+Offline check: after load, CDP `Network.emulateNetworkConditions` offline → split/scrub and the
+in-browser verify still pass (all assets and the worker are already local; zero external requests).
+
 ## Rollback
 
 Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change

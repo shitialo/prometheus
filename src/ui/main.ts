@@ -954,6 +954,7 @@ function showModeView(m: 'exhibit' | 'live') {
     if (active) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
+  document.title = m === 'live' ? 'Live world — PROMETHEUS' : 'PROMETHEUS — The Riders · Exhibit 001';
   lastTs = performance.now();
 }
 

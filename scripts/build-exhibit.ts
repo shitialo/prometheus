@@ -86,6 +86,7 @@ function main() {
       keptTraceHash: validation.fork.keptTraceHash,
       restoredTraceHash: validation.fork.restoredTraceHash,
       unchangedCopy: validation.unchangedCopyControl,
+      keptUnmutated: validation.keptUnmutatedControl,
       founderControl: validation.founderControl,
     },
     verification: {

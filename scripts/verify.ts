@@ -139,6 +139,14 @@ function main() {
   snapNoMut.params.mutationPerMille = 0;
   const unchanged = runBranch(toSnapshot(snapNoMut), recipe.childId, recipe.window, true).metrics;
   check('unchanged-copy control matches record', JSON.stringify(unchanged) === JSON.stringify(exhibit.outcome.unchangedCopy), `extinct at +${unchanged.lineageExtinctAt}`);
+  const snapKeptNoMut = fromSnapshot(snap);
+  snapKeptNoMut.params.mutationPerMille = 0;
+  const keptUnmutated = runBranch(toSnapshot(snapKeptNoMut), recipe.childId, recipe.window, false).metrics;
+  check(
+    'sufficiency control (kept, all further mutation disabled) matches record',
+    JSON.stringify(keptUnmutated) === JSON.stringify(exhibit.outcome.keptUnmutated) && keptUnmutated.lineageAliveEnd > 400 && keptUnmutated.lineageBandTicks >= 100000,
+    `${keptUnmutated.lineageBandTicks} band-ticks, ${keptUnmutated.lineageAliveEnd} alive — the birth edit alone suffices`,
+  );
   const founderWorld = createWorld({ seed: recipe.seed, params: { mutationPerMille: 0 } });
   let founderMax = 0;
   for (let t = 0; t < recipe.window; t++) {

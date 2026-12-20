@@ -111,6 +111,11 @@ function main() {
   snapNoMut.params.mutationPerMille = 0;
   const unchangedCopy = runBranch(toSnapshot(snapNoMut), sel.childId, FORK_WINDOW, true);
 
+  // 3b. Sufficiency control: keep the birth edit but disable all further mutation.
+  const snapKeptNoMut = fromSnapshot(snap);
+  snapKeptNoMut.params.mutationPerMille = 0;
+  const keptUnmutated = runBranch(toSnapshot(snapKeptNoMut), sel.childId, FORK_WINDOW, false);
+
   // 4. Founder-only control at the same seed (whole world, mutation disabled).
   const founderWorld = createWorld({ seed: sel.seed, params: { mutationPerMille: 0 } });
   let founderMaxPop = 0;
@@ -313,6 +318,7 @@ function main() {
       restoredTraceHash: fork1.restored.metrics.traceHash,
     },
     unchangedCopyControl: unchangedCopy.metrics,
+    keptUnmutatedControl: keptUnmutated.metrics,
     determinism,
     founderControl: {
       seed: sel.seed,
@@ -344,6 +350,7 @@ function main() {
   console.log('fork kept', { band: fork1.kept.metrics.lineageBandTicks, aliveEnd: fork1.kept.metrics.lineageAliveEnd, extinct: fork1.kept.metrics.lineageExtinctAt, totalPopEnd: fork1.kept.metrics.totalPopEnd });
   console.log('fork restored', { band: fork1.restored.metrics.lineageBandTicks, aliveEnd: fork1.restored.metrics.lineageAliveEnd, extinct: fork1.restored.metrics.lineageExtinctAt, totalPopEnd: fork1.restored.metrics.totalPopEnd });
   console.log('unchanged-copy control', { band: unchangedCopy.metrics.lineageBandTicks, aliveEnd: unchangedCopy.metrics.lineageAliveEnd, extinct: unchangedCopy.metrics.lineageExtinctAt });
+  console.log('kept, mutation disabled control', { band: keptUnmutated.metrics.lineageBandTicks, aliveEnd: keptUnmutated.metrics.lineageAliveEnd, births: keptUnmutated.metrics.lineageBirths });
   console.log('determinism', determinism);
   console.log('diff', founderDiffs, diffSlots, 'forkStartDiff', differingSlots, 'replayMatch', replayMatch, 'metricsMatchSearch', metricsMatchSearch, 'reproduceEqual', reproduceEqual);
   console.log('fresh schedules:');

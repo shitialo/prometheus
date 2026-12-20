@@ -257,6 +257,22 @@ describe('featured fork and evidence', () => {
     expect(restored.traceHash).toBe(exhibit.outcome.restoredTraceHash);
   });
 
+  it('the single birth edit suffices even with all further mutation disabled', () => {
+    const snap = captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+    const s = fromSnapshot(snap);
+    s.params.mutationPerMille = 0;
+    const keptNoMut = runBranch(toSnapshot(s), recipe.childId, recipe.window, false).metrics;
+    expect(keptNoMut.lineageAliveEnd).toBeGreaterThan(400);
+    expect(keptNoMut.lineageBandTicks).toBeGreaterThan(100000);
+    expect(keptNoMut).toEqual((exhibit as any).outcome.keptUnmutated);
+    // and restoring the edit with mutations disabled still collapses (unchanged-copy control)
+    const s2 = fromSnapshot(snap);
+    s2.params.mutationPerMille = 0;
+    const restoredNoMut = runBranch(toSnapshot(s2), recipe.childId, recipe.window, true).metrics;
+    expect(restoredNoMut.lineageAliveEnd).toBe(0);
+    expect(restoredNoMut.lineageExtinctAt).toBeLessThanOrEqual(150);
+  });
+
   it('makes identical branches agree (determinism of forks)', () => {
     const snap = captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
     const a1 = runBranch(snap, recipe.childId, recipe.window, false);

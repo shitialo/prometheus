@@ -92,7 +92,7 @@ npm ci && npm run verify
 Other useful checks:
 
 ```bash
-npm test               # 13 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
+npm test               # 14 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -216,6 +216,9 @@ phenomenon, new weather — reproducible, not guaranteed.
   branches are kept is identical (see `npm test` / `npm run verify`).
 - Unchanged-copy control (restore `TURN 3`, mutation disabled): 12 light-ticks, extinct at +30,
   whole world empty — restoring the one instruction alone removes the trick.
+- **Sufficiency control** (keep `WAIT`, disable all further mutation): 131,255 band-ticks, 480
+  alive at 600, 3,575 births. The single birth edit alone is enough; the 476 later mutations in
+  the normal kept branch are not needed for the trick.
 - Founder-only control at seed 1 (mutation disabled): 113 births, extinct at tick 49.
 
 Raw files: `evidence/search.json`, `evidence/validation.json`, `src/data/exhibit.json` (the
@@ -348,7 +351,7 @@ scripts/freeze-validate.ts  fork challenge, controls, fresh schedules, fresh see
 scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
 scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
-tests/sim.test.ts        13 deterministic unit/evidence tests
+tests/sim.test.ts        14 deterministic unit/evidence tests
 evidence/*.json          raw search & validation records
 docs/screenshots/        rendered UI captures used for QA:
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
@@ -361,7 +364,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ## 9. Closing status
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
-- Final gates: `npm ci`, `npm test` (13 tests), `npm run build`, `npm run verify` (all checks
+- Final gates: `npm ci`, `npm test` (14 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000 and 390×844
   with no console errors, no horizontal overflow, worker replay ≈ 110–140 ms, split-view redraw
   ≈ 5 ms at the population cap (after warm-up).

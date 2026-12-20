@@ -121,6 +121,22 @@
     "finalHash": "49295b9911655e43",
     "traceHash": "c7bee343"
   },
+  "keptUnmutatedControl": {
+    "branch": "kept",
+    "childId": 294,
+    "lineageMachineTicks": 229867,
+    "lineageBandTicks": 131255,
+    "lineageCoreTicks": 65275,
+    "lineageBirths": 3575,
+    "lineageMaxAlive": 480,
+    "lineageAliveEnd": 480,
+    "lineageExtinctAt": null,
+    "totalPopEnd": 480,
+    "totalBirths": 3623,
+    "windowMutations": 0,
+    "finalHash": "b88110a98126060f",
+    "traceHash": "da542446"
+  },
   "determinism": {
     "keptFinalHash": "9811475b3a1bd737",
     "keptFinalHashRepeat": "9811475b3a1bd737",

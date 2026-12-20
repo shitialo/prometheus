@@ -70,7 +70,6 @@ export function runBranchDetailed(snap: Snapshot, childId: number, window: numbe
     };
   };
 
-  const snapshotMachines = snap.machines;
   for (const m of state.machines) addMeta(m, m.id === childId ? 1 : 0);
 
   const makeFrame = (t: number): Frame => {
@@ -168,7 +167,6 @@ export function runBranchDetailed(snap: Snapshot, childId: number, window: numbe
   };
   if (state.tick !== startTick + window) throw new Error('window accounting error');
 
-  void snapshotMachines;
   return { frames, meta, metrics, trace };
 }
 

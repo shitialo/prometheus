@@ -50,6 +50,7 @@ interface ExhibitData {
     keptTraceHash: string;
     restoredTraceHash: string;
     unchangedCopy: BranchMetrics;
+    keptUnmutated?: BranchMetrics;
     founderControl: { seed: number; extinctAt: number | null; endPop: number; maxPop: number; births: number };
   };
   verification: {
@@ -347,6 +348,14 @@ function updateExhibitChrome() {
     q('#outcome-note').textContent = 're-simulated from the shared recipe';
     q('#label-a-sub').textContent = `${disasm(r.from)} → ${disasm(r.to)}`;
     q('#label-b-sub').textContent = `${disasm(r.from)} restored`;
+  }
+  const su = EX.outcome.keptUnmutated;
+  const suEl = q('#sufficiency-line');
+  if (!ex.custom && su) {
+    suEl.hidden = false;
+    suEl.innerHTML = `Sufficiency control: with <strong>all further mutation disabled</strong>, the kept branch still ends with ${fmt(su.lineageAliveEnd)} alive and ${fmt(su.lineageBandTicks)} light-ticks. The single birth edit is enough — later mutations are not required.`;
+  } else {
+    suEl.hidden = true;
   }
   q('#fresh-line').innerHTML = `Fresh light schedules: <strong>${EX.verification.freshSchedulesSummary.passed} of ${EX.verification.freshSchedulesSummary.total}</strong> passed · failures: ${EX.verification.freshSchedulesSummary.failed.join(', ')} (front speed 2) · <button class="link-btn" id="fresh-open" type="button">see evidence</button>`;
   q('#fresh-open').addEventListener('click', openDrawer);
@@ -914,7 +923,8 @@ function renderDrawer() {
       <h3>Controls & determinism</h3>
       <ul class="ev-list">
         <li><strong>Founder-only control</strong> (mutation disabled, seeds 1–40): ${s.founderControl.worldsExtinct}/${s.founderControl.worlds} worlds extinct, mean extinction at tick ${Number(s.founderControl.avgExtinctTick).toFixed(1)}, mean ${Number(s.founderControl.avgBirths).toFixed(0)} births. Seed 1 founder world: extinct at tick ${EX.outcome.founderControl.extinctAt} after ${EX.outcome.founderControl.births} births.</li>
-        <li><strong>Unchanged-copy control</strong> (restore the instruction, disable further mutation): band-ticks ${fmt(EX.outcome.unchangedCopy.lineageBandTicks)}, alive at end ${EX.outcome.unchangedCopy.lineageAliveEnd}, extinct at +${EX.outcome.unchangedCopy.lineageExtinctAt}. Restoring the instruction alone removes the trick.</li>
+        <li><strong>Unchanged-copy control</strong> (restore the instruction, disable further mutation): band-ticks ${fmt(EX.outcome.unchangedCopy.lineageBandTicks)}, alive at end ${fmt(EX.outcome.unchangedCopy.lineageAliveEnd)}, extinct at +${EX.outcome.unchangedCopy.lineageExtinctAt}. Restoring the instruction alone removes the trick.</li>
+        <li><strong>Sufficiency control</strong> (keep the birth edit, disable all further mutation): band-ticks ${fmt(EX.outcome.keptUnmutated?.lineageBandTicks ?? 0)}, alive at end ${fmt(EX.outcome.keptUnmutated?.lineageAliveEnd ?? 0)}, ${fmt(EX.outcome.keptUnmutated?.lineageBirths ?? 0)} births. The single birth edit alone suffices; the 476 later mutations in the normal kept branch are not needed for the trick.</li>
         <li><strong>Identical branches agree:</strong> kept branch run twice → same final hash <code>${EX.outcome.kept.finalHash}</code> and trace hash <code>${EX.outcome.keptTraceHash}</code>; undone branch run twice → same final hash <code>${EX.outcome.restored.finalHash}</code>. Re-running the field search reproduces seed 1, tick 9, child #${pad4(r.childId)}, and all five passing candidates.</li>
       </ul>
     </section>

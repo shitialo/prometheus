@@ -463,3 +463,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   edit). Mismatched slot, mismatched edit bytes, missing child or a future fork tick each show the
   error toast and fall back to the bundled exhibit; the genuine seed 33 recipe still loads as
   custom. Zero console errors.
+- Rapid-interaction stress: 8 undo clicks in 0.24 s end in the consistent single-pane state
+  (even count, aria-pressed=false, pane-b hidden); 6 play clicks end playing; 15 random scrubs
+  land on the last value paused; six live↔exhibit cycles end on exhibit with tick preserved;
+  5 drawer open/Esc cycles end closed; two hash changes 60 ms apart settle on the last hash
+  (bundled seed 1) with custom=false. Zero console errors throughout.

@@ -36,7 +36,7 @@ npm run build && npm run preview   # http://127.0.0.1:4173
 
 ```bash
 npm ci && npm run verify    # re-runs search, rebuilds snapshot, replays forks, fresh schedules/seeds
-npm test                    # 22 deterministic tests (2 files)
+npm test                    # 23 deterministic tests (2 files)
 npm run verify:clean        # clean-archive install + byte-identical evidence rebuild check
 ```
 

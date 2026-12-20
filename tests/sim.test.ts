@@ -5,6 +5,7 @@ import {
   CHILD_CHARGE,
   COPY_COST,
   DEFAULT_SCHEDULE,
+  H,
   W,
   WORLD_VERSION,
 } from '../src/sim/config';
@@ -64,6 +65,48 @@ describe('deterministic world core', () => {
         expect(m.charge).toBeGreaterThan(0);
         expect(m.x).toBeGreaterThanOrEqual(0);
         expect(m.x).toBeLessThan(W);
+      }
+    }
+  });
+
+  it('holds structural and charge invariants across seeds, rates and schedules (fuzz)', () => {
+    const rates = [0, 60, 120, 500, 1000];
+    for (let seed = 1; seed <= 12; seed++) {
+      const schedule = {
+        id: `fuzz-${seed}`,
+        speed: seed % 2 === 0 ? 2 : 1,
+        phase: (seed * 11) % W,
+        radius: 7 + (seed % 5) * 4,
+        bands: 1 + (seed % 2),
+      };
+      const state = createWorld({
+        seed: seed * 97 + 3,
+        schedule,
+        params: { initialPop: 100, mutationPerMille: rates[seed % rates.length] },
+      });
+      for (let t = 0; t < 60; t++) {
+        stepWorld(state);
+        const l = state.ledger;
+        const sum = totalCharge(state);
+        expect(l.initial + l.lightGained - l.upkeepSpent - l.moveSpent - l.copyDissipated - l.deadCharge).toBe(sum);
+        expect(l.copyDissipated).toBe(l.births * (COPY_COST - CHILD_CHARGE));
+        expect(state.machines.length).toBeLessThanOrEqual(state.params.maxPop);
+        let occCount = 0;
+        for (let i = 0; i < state.occ.length; i++) if (state.occ[i] !== 0) occCount++;
+        expect(occCount).toBe(state.machines.length);
+        const seen = new Set<number>();
+        let bad: string | null = null;
+        for (const m of state.machines) {
+          if (seen.has(m.id)) bad = `dup id ${m.id}`;
+          seen.add(m.id);
+          if (m.x < 0 || m.x >= W || m.y < 0 || m.y >= H) bad = `out of bounds ${m.id}`;
+          if (!(m.charge > 0) || m.charge > state.params.maxCharge) bad = `charge ${m.id}: ${m.charge}`;
+          if (m.prog.length !== PROGRAM_LEN) bad = `prog len ${m.id}`;
+          if (state.occ[m.y * W + m.x] !== m.id) bad = `occ mismatch ${m.id}`;
+          if (bad) break;
+        }
+        expect(bad).toBeNull();
+        if (state.machines.length === 0) break;
       }
     }
   });

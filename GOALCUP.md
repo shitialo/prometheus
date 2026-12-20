@@ -479,11 +479,12 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   `cursor: pointer`; a pointer click opens `INSPECTING · LIVE WORLD — Machine #0368 · carries a
   mutation in its ancestry · born tick 28 · parent #0332` with the chain `#0368 ← #0332 ← #0294
   ← …`; no “back to first copy” button in live mode (as intended). Zero errors.
-- Evidence drawer is a proper modal dialog: `role="dialog"`, `aria-modal="true"`, labelled
-  “Evidence, controls and limitations”; opening moves focus to the Close button, Tab/Shift+Tab
-  wrap across the 11 drawer controls (Tab on last → Close; Shift+Tab on first → last), exhibit
-  shortcuts (e.g. Space) are ignored while open, and Escape closes and restores focus to the
-  triggering Evidence nav button. Zero errors.
+- Evidence drawer is a proper modal dialog (`div role="dialog"` — an `aside` with `role=dialog`
+  trips axe `aria-allowed-role`), `aria-modal="true"`, labelled “Evidence, controls and
+  limitations”; opening moves focus to the Close button, Tab/Shift+Tab wrap across the 11 drawer
+  controls (Tab on last → Close; Shift+Tab on first → last), exhibit shortcuts (e.g. Space) are
+  ignored while open, and Escape closes and restores focus to the triggering Evidence nav button.
+  axe-core re-run on the open dialog: 0 violations. Zero errors.
 - Auto-play loop verified end-to-end: at 4× speed (rAF frames forced by screenshots in the
   headless harness) the tick climbed 230.7 → 276.0 → … → 590.7 → **600** (held at the window
   end) → next frame restarted at **30.7** and kept playing. Zero errors.

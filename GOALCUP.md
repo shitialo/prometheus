@@ -68,7 +68,7 @@ asset path relative, so the same build works at a domain root or a sub-path (tes
 npm ci && npm run verify
 ```
 
-`npm run verify` (`scripts/verify.ts`, ~2 s) exits non-zero on any mismatch and checks:
+`npm run verify` (`scripts/verify.ts`, ~3 s including npm/tsx startup) exits non-zero on any mismatch and checks:
 
 1. **Frozen world** — `WORLD_VERSION`, params and schedule match `evidence/search.json`; founder
    program is `MOVE · TURN 3 · JMP 0`.
@@ -95,10 +95,15 @@ npm ci && npm run verify
    (seeds 201–400, regenerate with `npm run survey`).
 9. **Build artifacts** — reports `dist/index.html` if present.
 
+All evidence files are byte-deterministic: two consecutive `npm run search && npm run freeze &&
+npm run exhibit` runs produce identical SHA-256 for `evidence/search.json`,
+`evidence/validation.json` and `src/data/exhibit.json` (wall-clock timings go to stdout only,
+never into the record).
+
 Other useful checks:
 
 ```bash
-npm test               # 17 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
+npm test               # 17 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -106,7 +111,7 @@ npm run exhibit        # rebuild src/data/exhibit.json from evidence + snapshot
 npm run survey         # optional extended survey (seeds 201–400, ~3 s) -> evidence/survey.json
 ```
 
-Rebuilding evidence from scratch (deterministic, ~3 s total):
+Rebuilding evidence from scratch (byte-deterministic, ~4 s total):
 
 ```bash
 npm run search && npm run freeze && npm run exhibit && npm test && npm run build && npm run verify

@@ -1,7 +1,6 @@
 {
   "worldVersion": "prometheus-1",
   "generatedBy": "scripts/search.ts",
-  "runtimeMs": 640,
   "frozen": {
     "params": {
       "stepBudget": 3,

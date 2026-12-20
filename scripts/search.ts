@@ -262,7 +262,6 @@ export function runSearch() {
   const out = {
     worldVersion: WORLD_VERSION,
     generatedBy: 'scripts/search.ts',
-    runtimeMs: Date.now() - t0,
     frozen: {
       params: DEFAULT_PARAMS,
       schedule: DEFAULT_SCHEDULE,

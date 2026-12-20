@@ -1074,9 +1074,9 @@ function renderDrawer() {
         <div><span class="stat-num">${counts.forkPassed}/${counts.forkCandidatesTested}</span><span class="stat-label">fork-tested candidates passed</span></div>
       </div>
       <p class="ev-small">Misses: ${fmt(misses.mutationEventsWithNoBandTime)} of ${fmt(counts.totalMutations)} mutation events never spent a tick in light; ${fmt(misses.mutationEventsWithNoOffspring)} never produced a copy; ${fmt(misses.candidateEventsBelowRule)} fell below the persistence rule; ${misses.worldsExtinctBefore450} worlds went extinct before the 450-tick search window closed. The rule was applied mechanically; all passing candidates are listed, not just the winner.</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Passing search candidates">
         <table class="ev-table">
-          <thead><tr><th>Seed</th><th>Tick</th><th>Slot</th><th>Change</th><th>Kept band-ticks</th><th>Undone band-ticks</th><th>Kept alive at 600</th></tr></thead>
+          <thead><tr><th scope="col">Seed</th><th scope="col">Tick</th><th scope="col">Slot</th><th scope="col">Change</th><th scope="col">Kept band-ticks</th><th scope="col">Undone band-ticks</th><th scope="col">Kept alive at 600</th></tr></thead>
           <tbody>${candRows}</tbody>
         </table>
       </div>
@@ -1085,9 +1085,9 @@ function renderDrawer() {
     <section class="ev-section">
       <h3>Fresh light schedules</h3>
       <p class="ev-small">Same fork state and same child, with the light band re-aligned to the fork column and then varied. Pass = kept family alive at 600, kept band-ticks ≥ 3× undone, undone extinct within 150 ticks. Failures are kept in the record.</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Fresh light schedules">
         <table class="ev-table">
-          <thead><tr><th>ID</th><th>Schedule</th><th>Kept band</th><th>Kept alive</th><th>Undone band</th><th>Undone alive</th><th></th></tr></thead>
+          <thead><tr><th scope="col">ID</th><th scope="col">Schedule</th><th scope="col">Kept band</th><th scope="col">Kept alive</th><th scope="col">Undone band</th><th scope="col">Undone alive</th><th scope="col"><span class="sr-only">Result</span></th></tr></thead>
           <tbody>${schedRows}</tbody>
         </table>
       </div>
@@ -1097,9 +1097,9 @@ function renderDrawer() {
     <section class="ev-section">
       <h3>Mutation-rate sweep (same fork snapshot)</h3>
       <p class="ev-small">Each row re-runs both branches for 600 ticks with only the mutation kernel's rate changed (the frozen exhibit uses 12%). Kept stays alive and restored collapses at every rate — the contrast is not an artifact of the 12% setting.</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Mutation-rate sweep">
         <table class="ev-table">
-          <thead><tr><th>Rate</th><th>Kept band-ticks</th><th>Kept alive</th><th>Undone band-ticks</th><th>Undone alive</th><th>Undone extinct at</th><th></th></tr></thead>
+          <thead><tr><th scope="col">Rate</th><th scope="col">Kept band-ticks</th><th scope="col">Kept alive</th><th scope="col">Undone band-ticks</th><th scope="col">Undone alive</th><th scope="col">Undone extinct at</th><th scope="col"><span class="sr-only">Result</span></th></tr></thead>
           <tbody>${v.mutationSensitivity
             .map(
               (m: any) =>
@@ -1113,9 +1113,9 @@ function renderDrawer() {
     <section class="ev-section">
       <h3>Fresh seeds, not used in the search (${v.freshSeeds.seeds[0]}–${v.freshSeeds.seeds[v.freshSeeds.seeds.length - 1]})</h3>
       <p>${v.freshSeeds.worldsExtinct}/${v.freshSeeds.seeds.length} worlds went extinct before the search window closed; ${v.freshSeeds.worldsSurvived} survived; ${v.freshSeeds.candidates} first-generation candidates appeared; ${v.freshSeeds.forksPassed}/${v.freshSeeds.candidates} fork tests passed. Every qualifying candidate replaced <code>TURN 3</code> with a non-turning instruction. Same phenomenon, new weather — reproducible, not guaranteed. Showing ${v.freshSeeds.examples.length} of ${v.freshSeeds.examplesTotal ?? v.freshSeeds.examples.length} qualifying seeds (${v.freshSeeds.candidates} candidates total; highest kept band-ticks first).</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Fresh-seed replication examples">
         <table class="ev-table">
-          <thead><tr><th>Seed</th><th>Tick</th><th>Change</th><th>Kept band-ticks</th><th>Undone band-ticks</th><th>Undone extinct at</th></tr></thead>
+          <thead><tr><th scope="col">Seed</th><th scope="col">Tick</th><th scope="col">Change</th><th scope="col">Kept band-ticks</th><th scope="col">Undone band-ticks</th><th scope="col">Undone extinct at</th></tr></thead>
           <tbody>${v.freshSeeds.examples
             .map(
               (e: any) =>

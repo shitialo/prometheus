@@ -9,7 +9,7 @@ import {
   WORLD_VERSION,
 } from '../src/sim/config';
 import { branchCheckpoints, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
-import { enc, explain, OP, PROGRAM_LEN, programToHex } from '../src/sim/isa';
+import { canonicalize, disasm, enc, explain, OP, opOf, argOf, PROGRAM_LEN, programFromHex, programToHex } from '../src/sim/isa';
 import { stepWorld, totalCharge } from '../src/sim/sim';
 import { cloneState, fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
 import type { Snapshot } from '../src/sim/types';
@@ -167,6 +167,37 @@ describe('deterministic world core', () => {
     expect(child.charge).toBe(CHILD_CHARGE);
     expect(child.parent).toBe(m.id);
     expect(Math.max(Math.abs(child.x - m.x), Math.abs(child.y - m.y))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('instruction set & mutation kernel invariants', () => {
+  it('canonicalises ignored arguments and round-trips programs', () => {
+    expect(canonicalize(OP.NOP, 99)).toBe(enc(OP.NOP, 0));
+    expect(canonicalize(OP.TURN, 7)).toBe(enc(OP.TURN, 3));
+    expect(canonicalize(OP.LOAD_A, 15)).toBe(enc(OP.LOAD_A, 15));
+    expect(canonicalize(OP.JMP, 0xff)).toBe(enc(OP.JMP, 15));
+    expect(canonicalize(OP.JGT, 0x75)).toBe(enc(OP.JGT, 0x75));
+    const prog = founderProgram();
+    expect(programFromHex(programToHex(prog))).toEqual(prog);
+    expect(disasm(enc(OP.JGT, 0x47))).toBe('JGT 4, 7');
+    expect(explain(enc(OP.WAIT, 0))).toContain('end turn');
+  });
+
+  it('every recorded mutation changes exactly one instruction to a different canonical one', () => {
+    const state = createWorld({ seed: 3, params: { mutationPerMille: 500 }, recordMutations: true });
+    for (let t = 0; t < 250; t++) {
+      stepWorld(state);
+      if (state.machines.length === 0) break;
+    }
+    const log = state.mutationLog!;
+    expect(log.length).toBeGreaterThan(20);
+    for (const e of log) {
+      expect(e.slot).toBeGreaterThanOrEqual(0);
+      expect(e.slot).toBeLessThan(PROGRAM_LEN);
+      expect(e.to).not.toBe(e.from);
+      expect(e.to).toBe(canonicalize(opOf(e.to), argOf(e.to)));
+      expect(e.tick).toBeGreaterThan(0);
+    }
   });
 });
 

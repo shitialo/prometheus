@@ -55,8 +55,10 @@ npm run preview        # http://127.0.0.1:4173
 ```
 
 The built `dist/` is a self-contained static site (HTML + JS + CSS + worker chunk, ~225 KB
-uncompressed / ~45 KB gzip: 171 kB app JS, 13 kB worker, 22 kB CSS, 19 kB HTML). Open it from any
-static file server; no backend; zero external requests at runtime.
+uncompressed / ~45 KB gzip: 172 kB app JS, 13 kB worker, 23 kB CSS, 20 kB HTML). Open it from any
+static file server; no backend; zero external requests at runtime. Vite `base: './'` keeps every
+asset path relative, so the same build works at a domain root or a sub-path (tested under
+`/sub/` with a plain Python HTTP server, worker included).
 
 ---
 
@@ -95,7 +97,7 @@ npm ci && npm run verify
 Other useful checks:
 
 ```bash
-npm test               # 15 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
+npm test               # 17 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -375,7 +377,7 @@ scripts/freeze-validate.ts  fork challenge, controls, fresh schedules, fresh see
 scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
 scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
-tests/sim.test.ts        15 deterministic unit/evidence tests
+tests/sim.test.ts        17 deterministic unit/evidence tests
 evidence/*.json          raw search & validation records
 docs/screenshots/        rendered UI captures used for QA:
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
@@ -389,7 +391,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ## 9. Closing status
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
-- Final gates: `npm ci`, `npm test` (15 tests), `npm run build`, `npm run verify` (all checks
+- Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000, 1280×800,
   1024×768 and 390×844 with no console errors, no horizontal overflow, **Undo above the fold at
   every size**, a DOM audit finding zero unnamed buttons/inputs, duplicate ids or unlabeled

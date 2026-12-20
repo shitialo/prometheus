@@ -18,7 +18,7 @@
   <body>
     <div id="app">
       <header class="topbar">
-        <a class="brand" href="#" id="brand-home" aria-label="PROMETHEUS home">
+        <a class="brand" href="#" id="brand-home">
           <svg class="brand-glyph" viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="16" r="2.1" fill="currentColor" />
             <path d="M16 4v6M16 22v6M4 16h6M22 16h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65" />
@@ -118,8 +118,8 @@
           <div class="transport">
             <div class="transport-group">
               <button class="icon-btn" id="play-btn" aria-label="Pause" type="button"></button>
-              <button class="icon-btn" id="step-back" aria-label="Step back one tick" type="button">−1</button>
-              <button class="icon-btn" id="step-fwd" aria-label="Step forward one tick" type="button">+1</button>
+              <button class="icon-btn" id="step-back" aria-label="−1 — step back one tick" type="button">−1</button>
+              <button class="icon-btn" id="step-fwd" aria-label="+1 — step forward one tick" type="button">+1</button>
             </div>
             <div class="speed-group" role="group" aria-label="Playback speed">
               <button class="seg-btn" data-speed="0.5" type="button">0.5×</button>
@@ -199,9 +199,9 @@
             <table class="outcome-table">
               <thead>
                 <tr>
-                  <th></th>
-                  <th class="col-kept">Change kept</th>
-                  <th class="col-undone">Change undone</th>
+                  <th scope="col"><span class="sr-only">Measure</span></th>
+                  <th scope="col" class="col-kept">Change kept</th>
+                  <th scope="col" class="col-undone">Change undone</th>
                 </tr>
               </thead>
               <tbody id="outcome-body"></tbody>
@@ -291,7 +291,7 @@
           <div class="transport">
             <div class="transport-group">
               <button class="icon-btn" id="live-play-btn" aria-label="Pause live world" type="button"></button>
-              <button class="icon-btn" id="live-step-btn" aria-label="Step one tick" type="button">+1</button>
+              <button class="icon-btn" id="live-step-btn" aria-label="+1 — step one tick" type="button">+1</button>
               <button class="icon-btn" id="live-restart-btn" aria-label="Restart world" type="button">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 3-6.7" />

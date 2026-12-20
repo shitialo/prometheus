@@ -71,6 +71,20 @@ If something is off, these are the things that actually matter. Keep it short.
   if you add new canvases, include them in that path or they stay at the old backing size until
   the next interaction.
 
+
+## Accessibility & hosting checks
+
+- Vite is configured with `base: './'` (`vite.config.ts`) so `dist/` works at any sub-path. If the
+  worker fails to load after deployment, check that the relative `assets/sim.worker-*.js` URL is
+  reachable from the page path (do not hard-code a leading `/`).
+- Accessibility audit: temporarily copy `axe-core/axe.min.js` into `dist/` (never commit it), load
+  the built page, inject `axe`, and run `axe.run(document)` on the exhibit, split+inspector,
+  drawer, and live states. Expected result: 0 violations. Visible glyph buttons (`−1`, `+1`) use
+  `aria-label`s that START with the visible text (e.g. `−1 — step back one tick`); putting the
+  glyph at the end fails axe's `label-content-name-mismatch`. Scrollable drawer tables carry
+  `tabindex="0"` + `role="region"` + `aria-label`; result columns have `sr-only` headers; the
+  brand link has no `aria-label` so its visible text forms the name.
+
 ## Rollback
 
 Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change

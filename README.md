@@ -21,6 +21,8 @@ evidence drawer, change rules and launch a fresh live world.
 
 ## Run
 
+Node.js 22+ (see `.nvmrc`).
+
 ```bash
 npm ci
 npm run dev                 # http://127.0.0.1:5173

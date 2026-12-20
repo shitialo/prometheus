@@ -414,6 +414,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Secret hygiene re-audited: no `.env`/credential/key paths in the full git history, and
   `git grep` across tracked files finds no token/private-key/password patterns or email
   addresses (screenshots included in the path audit).
+- Dev-server smoke (`npm run dev`, Vite 8 module worker): load-to-ready 441 ms (worker 120 ms),
+  in-browser verify 5/0, only same-origin resources, zero console errors. `npm audit` (prod and
+  dev) reports **0 vulnerabilities**; `.nvmrc` pins Node 22.
 - Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout, evidence byte-identical rebuild). Browser QA at 1440×1000, 1366×768,
   1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above

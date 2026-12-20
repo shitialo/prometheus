@@ -98,6 +98,9 @@ If something is off, these are the things that actually matter. Keep it short.
   viewports (1366×768 etc.) so the Undo control stays high and a third of the canvas is visible
   above the fold. If you add hero content, re-check `08-laptop-1366x768.png` and the box rects
   in the QA table (Undo bottom must stay under ~420 px at 1366×768).
+- `@media (max-width: 560px)` compacts the phone hero (topbar 8 px padding, 34 px title, 13 px
+  deck, 17 px undo). Measured Undo rects: 375×667 y 447–494, 390×844 y 447–494, 320×568
+  y 516–564 — all above the fold, no horizontal overflow. Re-check if you add hero text.
 
 
 ## Reduced motion

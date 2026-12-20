@@ -428,7 +428,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   panel); there are zero external resource requests; sub-path hosting was verified under
   `/sub/`; shared-recipe reload and invalid-recipe fallback both work; live history is bounded at
   120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on
-  explicit press; mobile 390×844 is overflow-free in exhibit, split and live states; worker
+  explicit press; phones down to 320×568 are overflow-free in exhibit, split and live states, and
+  a ≤560 px phone hero keeps Undo above the fold (375×667: y 447–494; 390×844: y 447–494;
+  320×568: y 516–564); worker
   replay ≈ 110–145 ms; split-view redraw ≈ 5 ms at the population cap (after warm-up).
 - Pointer journey (real clicks, no test hooks): load → **Undo the change** → pause → scrub to tick 95
   → inspect #0294's family → Evidence → **Verify replay in this browser** (5 PASS / 0 FAIL) → Esc →

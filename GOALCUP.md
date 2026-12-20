@@ -404,7 +404,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000, 1280×800,
   1024×768 and 390×844 with no console errors, no horizontal overflow, **Undo above the fold at
-  every size**, a DOM audit finding zero unnamed buttons/inputs, duplicate ids or unlabeled
+  every size** (a short-viewport media query compacts the hero at ≤840 px height: at 1366×768 the
+  Undo control sits at y 338–393 and 302 px of canvas is visible above the fold), a DOM audit finding zero unnamed buttons/inputs, duplicate ids or unlabeled
   canvases, zero external resource requests, shared-recipe reload and invalid-recipe fallback
   both working, live history bounded at 120 frames, worker replay ≈ 110–145 ms, split-view redraw
   ≈ 5 ms at the population cap (after warm-up).

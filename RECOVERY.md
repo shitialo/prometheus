@@ -87,6 +87,14 @@ If something is off, these are the things that actually matter. Keep it short.
   `tabindex="0"` + `role="region"` + `aria-label`; result columns have `sr-only` headers; the
   brand link has no `aria-label` so its visible text forms the name.
 
+
+## Layout breakpoint
+
+- `@media (min-width: 900px) and (max-height: 840px)` compacts the hero/topbar for laptop
+  viewports (1366×768 etc.) so the Undo control stays high and a third of the canvas is visible
+  above the fold. If you add hero content, re-check `08-laptop-1366x768.png` and the box rects
+  in the QA table (Undo bottom must stay under ~420 px at 1366×768).
+
 ## Rollback
 
 Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change

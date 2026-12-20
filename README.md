@@ -2,6 +2,8 @@
 
 **A browser museum of things nobody programmed on purpose.**
 
+![PROMETHEUS — Exhibit 001: Undo the change, side-by-side replay](docs/screenshots/02-undo-split.png)
+
 **Exhibit 001 — The Riders.** A band of light sweeps across a small deterministic world.
 Machines spend charge to move; surplus charge makes a copy nearby, with one instruction
 occasionally changed. At tick 9 of seed 1, one copy's `TURN 3` became `WAIT`. Its family now

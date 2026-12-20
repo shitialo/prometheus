@@ -1,0 +1,249 @@
+/**
+ * PROMETHEUS — verify the exhibit from scratch.
+ *
+ * Re-runs the search, rebuilds the fork snapshot from seed + version + tick,
+ * replays both histories, checks determinism, the one-instruction diff, the
+ * unchanged-copy control, all fresh light schedules (including the recorded
+ * failures), and the fresh-seed replication. Exits non-zero on any mismatch.
+ *
+ *   npm run verify
+ */
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_PARAMS, DEFAULT_SCHEDULE, LIGHT_BAND_THRESHOLD, WORLD_VERSION } from '../src/sim/config';
+import { captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
+import { disasm, PROGRAM_LEN, programToHex } from '../src/sim/isa';
+import { stepWorld } from '../src/sim/sim';
+import { fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
+import { createWorld, FOUNDER_HEX, lightAt } from '../src/sim/world';
+import { runSearch } from './search';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+
+let failures = 0;
+function check(name: string, ok: boolean, detail = '') {
+  if (ok) {
+    console.log(`  PASS  ${name}${detail ? ' — ' + detail : ''}`);
+  } else {
+    failures++;
+    console.log(`  FAIL  ${name}${detail ? ' — ' + detail : ''}`);
+  }
+}
+
+function main() {
+  const exhibit = JSON.parse(readFileSync(resolve(ROOT, 'src/data/exhibit.json'), 'utf8'));
+  const storedSearch = JSON.parse(readFileSync(resolve(ROOT, 'evidence/search.json'), 'utf8'));
+  const recipe = exhibit.recipe;
+
+  console.log('PROMETHEUS verify — world', WORLD_VERSION);
+  console.log('\n[1] Frozen world');
+  check('world version matches exhibit', WORLD_VERSION === exhibit.worldVersion);
+  check('frozen params match evidence', JSON.stringify(storedSearch.frozen.params) === JSON.stringify(DEFAULT_PARAMS));
+  check('frozen schedule matches evidence', JSON.stringify(storedSearch.frozen.schedule) === JSON.stringify(DEFAULT_SCHEDULE));
+  check('founder program matches evidence', storedSearch.frozen.founderHex === FOUNDER_HEX, FOUNDER_HEX.slice(0, 12) + '…');
+  check('exhibit rules match frozen params', exhibit.rules.bandRadius === DEFAULT_SCHEDULE.radius && exhibit.rules.mutationRate === DEFAULT_PARAMS.mutationPerMille / 10);
+
+  console.log('\n[2] Re-run field search (seeds 1..40)');
+  const freshSearch = runSearch();
+  const storedCounts = JSON.stringify(storedSearch.search.counts);
+  const freshCounts = JSON.stringify(freshSearch.search.counts);
+  check('search counts reproduce', storedCounts === freshCounts, freshCounts);
+  const ss = storedSearch.search.selected;
+  const fs = freshSearch.search.selected as any;
+  check(
+    'selected candidate reproduces',
+    !!ss && !!fs && ss.seed === fs.seed && ss.tick === fs.tick && ss.childId === fs.childId && ss.slot === fs.slot && ss.from === fs.from && ss.to === fs.to,
+    fs ? `seed ${fs.seed}, tick ${fs.tick}, child #${fs.childId}, ${fs.fromText} -> ${fs.toText}` : 'none',
+  );
+  check(
+    'selected fork metrics reproduce',
+    !!ss && !!fs && JSON.stringify(ss.fork.kept) === JSON.stringify(fs.fork.kept) && JSON.stringify(ss.fork.restored) === JSON.stringify(fs.fork.restored),
+  );
+  const storedTested = storedSearch.search.candidatesTested.map((c: any) => ({
+    seed: c.seed,
+    tick: c.tick,
+    slot: c.slot,
+    from: c.from,
+    to: c.to,
+    pass: c.fork?.pass,
+    keptBand: c.fork?.kept?.lineageBandTicks,
+    restoredBand: c.fork?.restored?.lineageBandTicks,
+    snapshotHash: c.fork?.snapshotHash,
+  }));
+  const freshTested = freshSearch.search.candidatesTested.map((c: any) => ({
+    seed: c.seed,
+    tick: c.tick,
+    slot: c.slot,
+    from: c.from,
+    to: c.to,
+    pass: c.fork?.pass,
+    keptBand: c.fork?.kept?.lineageBandTicks,
+    restoredBand: c.fork?.restored?.lineageBandTicks,
+    snapshotHash: c.fork?.snapshotHash,
+  }));
+  check('all fork-tested candidates reproduce', JSON.stringify(storedTested) === JSON.stringify(freshTested), `${freshTested.length} tested, ${freshTested.filter((c: any) => c.pass).length} passed`);
+  check('selection rule unchanged', JSON.stringify(storedSearch.search.selectionRule) === JSON.stringify(freshSearch.search.selectionRule));
+
+  console.log('\n[3] Reproduce the featured moment from seed, version and inputs');
+  const snap = captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+  const snapHash = stateHash(fromSnapshot(snap));
+  check('snapshot hash matches recipe', snapHash === recipe.snapshotHash, snapHash);
+  check('bundled snapshot matches replayed snapshot', JSON.stringify(exhibit.snapshot) === JSON.stringify(snap));
+  check('snapshot tick is just after the copy', snap.tick === recipe.forkTick && snap.machines.some((m) => m.id === recipe.childId && m.bornTick === recipe.forkTick));
+  const kid = snap.machines.find((m) => m.id === recipe.childId)!;
+  check('child birth edit matches recipe', kid.editSlot === recipe.slot && kid.editFrom === recipe.from && kid.editTo === recipe.to, `${disasm(recipe.from)} -> ${disasm(recipe.to)}`);
+  let diffs: number[] = [];
+  for (let i = 0; i < PROGRAM_LEN; i++) {
+    const founderInstr = parseInt(FOUNDER_HEX.slice(i * 4, i * 4 + 4), 16);
+    if (parseInt(kid.prog.slice(i * 4, i * 4 + 4), 16) !== founderInstr) diffs.push(i);
+  }
+  check('child differs from founder in exactly one instruction', diffs.length === 1 && diffs[0] === recipe.slot, `slot ${diffs.join(',')}`);
+
+  console.log('\n[4] Fork branches and single-instruction diff');
+  const fork1 = runFork(snap, recipe.childId, recipe.window);
+  const fork2 = runFork(snap, recipe.childId, recipe.window);
+  check('kept branch is deterministic', fork1.kept.metrics.finalHash === fork2.kept.metrics.finalHash && fork1.kept.metrics.traceHash === fork2.kept.metrics.traceHash);
+  check('restored branch is deterministic', fork1.restored.metrics.finalHash === fork2.restored.metrics.finalHash && fork1.restored.metrics.traceHash === fork2.restored.metrics.traceHash);
+  // One-instruction difference between fork starts
+  const stateA = fromSnapshot(snap);
+  const stateB = fromSnapshot(snap);
+  const childB = stateB.machines.find((m) => m.id === recipe.childId)!;
+  childB.prog[childB.editSlot] = childB.editFrom;
+  let slotDiff = 0;
+  let fieldSame = stateA.machines.length === stateB.machines.length;
+  for (let i = 0; i < stateA.machines.length; i++) {
+    const a = stateA.machines[i];
+    const b = stateB.machines[i];
+    if (a.id !== b.id || a.x !== b.x || a.y !== b.y || a.h !== b.h || a.charge !== b.charge || a.pc !== b.pc || a.a !== b.a || a.b !== b.b || a.age !== b.age || a.parent !== b.parent) fieldSame = false;
+    for (let j = 0; j < PROGRAM_LEN; j++) if (a.prog[j] !== b.prog[j]) slotDiff++;
+  }
+  check('fork starts differ in exactly one instruction slot, nothing else', fieldSame && slotDiff === 1, `${slotDiff} slot change(s)`);
+  check('restored branch equal to two "kept" runs (identical branches agree)', runBranch(snap, recipe.childId, recipe.window, false).metrics.finalHash === runBranch(snap, recipe.childId, recipe.window, false).metrics.finalHash);
+
+  console.log('\n[5] Measured outcome matches the prediction');
+  const kept = fork1.kept.metrics;
+  const restored = fork1.restored.metrics;
+  check('kept metrics match exhibit record', JSON.stringify(kept) === JSON.stringify(exhibit.outcome.kept));
+  check('restored metrics match exhibit record', JSON.stringify(restored) === JSON.stringify(exhibit.outcome.restored));
+  check('kept trace hash matches record', kept.traceHash === exhibit.outcome.keptTraceHash);
+  check('restored trace hash matches record', restored.traceHash === exhibit.outcome.restoredTraceHash);
+  check('kept family alive at end of window', kept.lineageAliveEnd > 0, `${kept.lineageAliveEnd} alive`);
+  check('kept family keeps the light', kept.lineageBandTicks >= 100000, `${kept.lineageBandTicks} band-ticks`);
+  check('restored family loses the light and goes extinct', restored.lineageExtinctAt !== null && restored.lineageExtinctAt <= 150 && restored.lineageAliveEnd === 0, `extinct at +${restored.lineageExtinctAt}`);
+  check('kept band-ticks >= 3x restored', kept.lineageBandTicks >= 3 * Math.max(1, restored.lineageBandTicks), `${kept.lineageBandTicks} vs ${restored.lineageBandTicks}`);
+
+  console.log('\n[6] Controls');
+  const snapNoMut = fromSnapshot(snap);
+  snapNoMut.params.mutationPerMille = 0;
+  const unchanged = runBranch(toSnapshot(snapNoMut), recipe.childId, recipe.window, true).metrics;
+  check('unchanged-copy control matches record', JSON.stringify(unchanged) === JSON.stringify(exhibit.outcome.unchangedCopy), `extinct at +${unchanged.lineageExtinctAt}`);
+  const founderWorld = createWorld({ seed: recipe.seed, params: { mutationPerMille: 0 } });
+  let founderMax = 0;
+  for (let t = 0; t < recipe.window; t++) {
+    stepWorld(founderWorld);
+    if (founderWorld.machines.length > founderMax) founderMax = founderWorld.machines.length;
+    if (founderWorld.machines.length === 0) break;
+  }
+  check(
+    'founder-only control matches record',
+    founderWorld.tick === exhibit.outcome.founderControl.extinctAt && founderWorld.ledger.births === exhibit.outcome.founderControl.births && founderWorld.machines.length === 0,
+    `extinct at ${founderWorld.tick}, ${founderWorld.ledger.births} births`,
+  );
+
+  console.log('\n[7] Fresh light schedules (including failures)');
+  for (const entry of exhibit.verification.freshSchedules as any[]) {
+    const snapF = JSON.parse(JSON.stringify(snap));
+    snapF.schedule = entry.schedule;
+    const k = runBranch(snapF, recipe.childId, recipe.window, false).metrics;
+    const r = runBranch(snapF, recipe.childId, recipe.window, true).metrics;
+    const pass =
+      k.lineageAliveEnd > 0 &&
+      k.lineageBandTicks >= 3 * Math.max(1, r.lineageBandTicks) &&
+      r.lineageExtinctAt !== null &&
+      r.lineageExtinctAt <= 150;
+    const match =
+      k.lineageBandTicks === entry.kept.bandTicks &&
+      k.lineageAliveEnd === entry.kept.aliveEnd &&
+      k.finalHash === entry.kept.finalHash &&
+      r.lineageBandTicks === entry.restored.bandTicks &&
+      r.lineageAliveEnd === entry.restored.aliveEnd &&
+      r.finalHash === entry.restored.finalHash &&
+      pass === entry.pass;
+    check(
+      `${entry.id} ${entry.desc}`,
+      match,
+      `${pass ? 'PASS' : 'FAIL'} — kept ${k.lineageBandTicks} band / ${k.lineageAliveEnd} alive vs restored ${r.lineageBandTicks} / ${r.lineageAliveEnd}`,
+    );
+  }
+  const schedSummary = exhibit.verification.freshSchedulesSummary;
+  check('fresh-schedule summary honest (5 pass / 2 fail)', schedSummary.total === 7 && schedSummary.passed === 5 && JSON.stringify(schedSummary.failed) === JSON.stringify(['F5', 'F6']));
+
+  console.log('\n[8] Fresh-seed replication (seeds 101..120, not used in search)');
+  const seeds: number[] = exhibit.verification.freshSeeds.seeds;
+  let survived = 0;
+  let candidates = 0;
+  let forksPassed = 0;
+  for (const seed of seeds) {
+    const st = createWorld({ seed, recordMutations: true });
+    const seen = new Set<number>();
+    interface Ev { id: number; tick: number; parent: number; child: number; slot: number; from: number; to: number; founderParent: boolean; band: number; aliveNow: number; lastAlive: number; }
+    const evs = new Map<number, Ev>();
+    for (let t = 0; t < 450; t++) {
+      stepWorld(st);
+      for (const e of st.mutationLog!) {
+        if (seen.has(e.id)) continue;
+        seen.add(e.id);
+        const par = st.machines.find((m) => m.id === e.parent);
+        evs.set(e.id, { ...e, founderParent: par ? programToHex(par.prog) === FOUNDER_HEX : false, band: 0, aliveNow: 0, lastAlive: e.tick });
+      }
+      for (const s of evs.values()) s.aliveNow = 0;
+      for (const m of st.machines) {
+        if (m.lineage < 0) continue;
+        const s = evs.get(m.lineage);
+        if (!s) continue;
+        if (lightAt(m.x, st.tick, st.schedule) >= LIGHT_BAND_THRESHOLD) s.band++;
+        s.aliveNow++;
+        s.lastAlive = st.tick;
+      }
+      if (st.machines.length === 0) break;
+    }
+    if (st.machines.length > 0) survived++;
+    const cands = [...evs.values()].filter((s) => s.founderParent && s.lastAlive - s.tick >= 150 && s.band >= 150 && s.aliveNow >= 1);
+    candidates += cands.length;
+    for (const c of cands.slice(0, 3)) {
+      try {
+        const s = captureForkSnapshot({ seed, tick: c.tick, childId: c.child });
+        const f = runFork(s, c.child, 600);
+        const ok =
+          f.kept.metrics.lineageAliveEnd > 0 &&
+          f.kept.metrics.lineageBandTicks >= 3 * Math.max(1, f.restored.metrics.lineageBandTicks) &&
+          f.restored.metrics.lineageExtinctAt !== null &&
+          f.restored.metrics.lineageExtinctAt <= 150;
+        if (ok) forksPassed++;
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  const fs0 = exhibit.verification.freshSeeds;
+  check(
+    'fresh-seed replication counts match record',
+    survived === fs0.worldsSurvived && seeds.length - survived === fs0.worldsExtinct && candidates === fs0.candidates && forksPassed === fs0.forksPassed,
+    `${survived}/${seeds.length} survived, ${candidates} candidates, ${forksPassed} forks passed`,
+  );
+
+  console.log('\n[9] Build artifacts');
+  if (existsSync(resolve(ROOT, 'dist/index.html'))) {
+    const size = statSync(resolve(ROOT, 'dist/index.html')).size;
+    check('dist/index.html exists', size > 0, `${size} bytes (run ` + '`npm run build`' + ' for a fresh build)');
+  } else {
+    console.log('  INFO  dist/ not built yet — run `npm run build`');
+  }
+
+  console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : `${failures} CHECK(S) FAILED`));
+  if (failures > 0) process.exit(1);
+}
+
+main();

@@ -1,0 +1,629 @@
+{
+  "worldVersion": "prometheus-1",
+  "generatedBy": "scripts/freeze-validate.ts",
+  "recipe": {
+    "worldVersion": "prometheus-1",
+    "seed": 1,
+    "forkTick": 9,
+    "parentId": 237,
+    "childId": 294,
+    "slot": 1,
+    "from": 515,
+    "to": 768,
+    "fromText": "TURN 3",
+    "toText": "WAIT",
+    "window": 600,
+    "schedule": {
+      "id": "S0",
+      "speed": 1,
+      "phase": 0,
+      "radius": 15,
+      "bands": 1
+    },
+    "params": {
+      "stepBudget": 3,
+      "maxCharge": 60,
+      "startCharge": 36,
+      "upkeep": 1,
+      "moveCost": 2,
+      "copyThreshold": 40,
+      "copyCost": 24,
+      "childCharge": 12,
+      "maxPop": 480,
+      "mutationPerMille": 120,
+      "initialPop": 240
+    },
+    "snapshotHash": "7a6d3e91b553c639",
+    "snapshotMachines": 295
+  },
+  "snapshot": {
+    "replayMatch": true,
+    "reproduceEqual": true,
+    "snapshotHash": "7a6d3e91b553c639",
+    "tick": 9,
+    "machines": 295,
+    "child": {
+      "id": 294,
+      "parent": 237,
+      "bornTick": 9,
+      "x": 12,
+      "y": 27,
+      "heading": "east",
+      "lightAtNextTick": 14,
+      "editSlot": 1,
+      "editFrom": 515,
+      "editTo": 768
+    },
+    "parentStillAlive": true,
+    "programDiffFromFounder": {
+      "differingSlots": 1,
+      "slots": [
+        1
+      ]
+    },
+    "forkStartDiff": {
+      "differingInstructionSlots": 1
+    },
+    "metricsMatchSearch": true
+  },
+  "prediction": "The changed copy inherited an eastward heading. With TURN 3 replaced by WAIT it never turns; it steps once per tick, exactly the speed of the light front, so it should stay inside the band and keep copying. Its family should still be alive at the end of 600 ticks. Restoring TURN 3 should make the family circle on the spot, lose the front, and die out within a few dozen ticks.",
+  "fork": {
+    "window": 600,
+    "kept": {
+      "branch": "kept",
+      "childId": 294,
+      "lineageMachineTicks": 232063,
+      "lineageBandTicks": 122927,
+      "lineageCoreTicks": 62453,
+      "lineageBirths": 3991,
+      "lineageMaxAlive": 480,
+      "lineageAliveEnd": 479,
+      "lineageExtinctAt": null,
+      "totalPopEnd": 479,
+      "totalBirths": 4045,
+      "windowMutations": 476,
+      "finalHash": "9811475b3a1bd737",
+      "traceHash": "2d2da6e5"
+    },
+    "restored": {
+      "branch": "restored",
+      "childId": 294,
+      "lineageMachineTicks": 30,
+      "lineageBandTicks": 12,
+      "lineageCoreTicks": 8,
+      "lineageBirths": 0,
+      "lineageMaxAlive": 1,
+      "lineageAliveEnd": 0,
+      "lineageExtinctAt": 30,
+      "totalPopEnd": 0,
+      "totalBirths": 54,
+      "windowMutations": 6,
+      "finalHash": "6da37bd548cbe409",
+      "traceHash": "12fa9f5d"
+    },
+    "contrastBandTicks": 122915,
+    "keptTraceHash": "2d2da6e5",
+    "restoredTraceHash": "12fa9f5d"
+  },
+  "unchangedCopyControl": {
+    "branch": "restored",
+    "childId": 294,
+    "lineageMachineTicks": 30,
+    "lineageBandTicks": 12,
+    "lineageCoreTicks": 8,
+    "lineageBirths": 0,
+    "lineageMaxAlive": 1,
+    "lineageAliveEnd": 0,
+    "lineageExtinctAt": 30,
+    "totalPopEnd": 0,
+    "totalBirths": 49,
+    "windowMutations": 0,
+    "finalHash": "49295b9911655e43",
+    "traceHash": "c7bee343"
+  },
+  "determinism": {
+    "keptFinalHash": "9811475b3a1bd737",
+    "keptFinalHashRepeat": "9811475b3a1bd737",
+    "keptEqual": true,
+    "keptTraceEqual": true,
+    "restoredFinalHash": "6da37bd548cbe409",
+    "restoredFinalHashRepeat": "6da37bd548cbe409",
+    "restoredEqual": true,
+    "restoredTraceEqual": true
+  },
+  "founderControl": {
+    "seed": 1,
+    "mutationPerMille": 0,
+    "extinctAt": 49,
+    "endPop": 0,
+    "maxPop": 303,
+    "births": 113
+  },
+  "freshSchedules": [
+    {
+      "id": "F0",
+      "desc": "frozen schedule re-aligned (radius 15, speed 1, one band)",
+      "schedule": {
+        "id": "F0",
+        "speed": 1,
+        "radius": 15,
+        "bands": 1,
+        "phase": 0
+      },
+      "kept": {
+        "bandTicks": 122927,
+        "coreTicks": 62453,
+        "aliveEnd": 479,
+        "maxAlive": 480,
+        "births": 3991,
+        "extinctAt": null,
+        "finalHash": "da70fc34d1207d6a"
+      },
+      "restored": {
+        "bandTicks": 12,
+        "coreTicks": 8,
+        "aliveEnd": 0,
+        "extinctAt": 30,
+        "finalHash": "de9f9d46146b7f3c"
+      },
+      "ratio": 10243.916666666666,
+      "pass": true
+    },
+    {
+      "id": "F1",
+      "desc": "narrow band (radius 11, speed 1)",
+      "schedule": {
+        "id": "F1",
+        "speed": 1,
+        "radius": 11,
+        "bands": 1,
+        "phase": 0
+      },
+      "kept": {
+        "bandTicks": 101117,
+        "coreTicks": 47420,
+        "aliveEnd": 478,
+        "maxAlive": 480,
+        "births": 4239,
+        "extinctAt": null,
+        "finalHash": "03f8757413966a1a"
+      },
+      "restored": {
+        "bandTicks": 11,
+        "coreTicks": 6,
+        "aliveEnd": 0,
+        "extinctAt": 25,
+        "finalHash": "00afeda35f5610cf"
+      },
+      "ratio": 9192.454545454546,
+      "pass": true
+    },
+    {
+      "id": "F2",
+      "desc": "medium band (radius 13, speed 1)",
+      "schedule": {
+        "id": "F2",
+        "speed": 1,
+        "radius": 13,
+        "bands": 1,
+        "phase": 0
+      },
+      "kept": {
+        "bandTicks": 104139,
+        "coreTicks": 43138,
+        "aliveEnd": 480,
+        "maxAlive": 480,
+        "births": 4199,
+        "extinctAt": null,
+        "finalHash": "84a570cbf93ed19b"
+      },
+      "restored": {
+        "bandTicks": 11,
+        "coreTicks": 6,
+        "aliveEnd": 0,
+        "extinctAt": 27,
+        "finalHash": "541ea14fa1a61ecf"
+      },
+      "ratio": 9467.181818181818,
+      "pass": true
+    },
+    {
+      "id": "F3",
+      "desc": "wide band (radius 17, speed 1)",
+      "schedule": {
+        "id": "F3",
+        "speed": 1,
+        "radius": 17,
+        "bands": 1,
+        "phase": 0
+      },
+      "kept": {
+        "bandTicks": 117833,
+        "coreTicks": 53719,
+        "aliveEnd": 480,
+        "maxAlive": 480,
+        "births": 3838,
+        "extinctAt": null,
+        "finalHash": "bc1d1a93936e0763"
+      },
+      "restored": {
+        "bandTicks": 14,
+        "coreTicks": 8,
+        "aliveEnd": 0,
+        "extinctAt": 27,
+        "finalHash": "ec81974e0742dae2"
+      },
+      "ratio": 8416.642857142857,
+      "pass": true
+    },
+    {
+      "id": "F4",
+      "desc": "two bands (radius 13, speed 1)",
+      "schedule": {
+        "id": "F4",
+        "speed": 1,
+        "radius": 13,
+        "bands": 2,
+        "phase": 0
+      },
+      "kept": {
+        "bandTicks": 61633,
+        "coreTicks": 24318,
+        "aliveEnd": 332,
+        "maxAlive": 353,
+        "births": 462,
+        "extinctAt": null,
+        "finalHash": "6fb226600c4acdf6"
+      },
+      "restored": {
+        "bandTicks": 11,
+        "coreTicks": 6,
+        "aliveEnd": 0,
+        "extinctAt": 27,
+        "finalHash": "5779e8f19bac3c45"
+      },
+      "ratio": 5603,
+      "pass": true
+    },
+    {
+      "id": "F5",
+      "desc": "fast front (radius 15, speed 2)",
+      "schedule": {
+        "id": "F5",
+        "speed": 2,
+        "radius": 15,
+        "bands": 1,
+        "phase": 63
+      },
+      "kept": {
+        "bandTicks": 10,
+        "coreTicks": 7,
+        "aliveEnd": 0,
+        "maxAlive": 1,
+        "births": 0,
+        "extinctAt": 24,
+        "finalHash": "b60ca8965b3a5a34"
+      },
+      "restored": {
+        "bandTicks": 7,
+        "coreTicks": 4,
+        "aliveEnd": 0,
+        "extinctAt": 17,
+        "finalHash": "762e3c5a87f86bac"
+      },
+      "ratio": 1.4285714285714286,
+      "pass": false
+    },
+    {
+      "id": "F6",
+      "desc": "fast front wide (radius 17, speed 2)",
+      "schedule": {
+        "id": "F6",
+        "speed": 2,
+        "radius": 17,
+        "bands": 2,
+        "phase": 63
+      },
+      "kept": {
+        "bandTicks": 543,
+        "coreTicks": 225,
+        "aliveEnd": 2,
+        "maxAlive": 2,
+        "births": 1,
+        "extinctAt": null,
+        "finalHash": "8b8bb8ff89d55d6b"
+      },
+      "restored": {
+        "bandTicks": 287,
+        "coreTicks": 120,
+        "aliveEnd": 1,
+        "extinctAt": null,
+        "finalHash": "cac9a7c6f60ae2ba"
+      },
+      "ratio": 1.89198606271777,
+      "pass": false
+    }
+  ],
+  "freshSchedulesSummary": {
+    "total": 7,
+    "passed": 5,
+    "failed": [
+      "F5",
+      "F6"
+    ]
+  },
+  "freshSeeds": {
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120
+    ],
+    "worldsExtinct": 16,
+    "worldsSurvived": 4,
+    "candidates": 4,
+    "forksPassed": 4,
+    "results": [
+      {
+        "seed": 101,
+        "extinctAt": 56,
+        "endPop": 0,
+        "maxPop": 309,
+        "births": 124,
+        "mutations": 12,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 102,
+        "extinctAt": 53,
+        "endPop": 0,
+        "maxPop": 301,
+        "births": 117,
+        "mutations": 18,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 103,
+        "extinctAt": 62,
+        "endPop": 0,
+        "maxPop": 302,
+        "births": 110,
+        "mutations": 16,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 104,
+        "extinctAt": null,
+        "endPop": 480,
+        "maxPop": 480,
+        "births": 3477,
+        "mutations": 422,
+        "candidates": 2,
+        "forksPassed": 2,
+        "best": {
+          "tick": 2,
+          "slot": 1,
+          "fromText": "TURN 3",
+          "toText": "LOAD A, 4",
+          "keptBand": 61989,
+          "restoredBand": 10,
+          "restoredExtinctAt": 24
+        }
+      },
+      {
+        "seed": 105,
+        "extinctAt": 61,
+        "endPop": 0,
+        "maxPop": 312,
+        "births": 138,
+        "mutations": 19,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 106,
+        "extinctAt": 52,
+        "endPop": 0,
+        "maxPop": 305,
+        "births": 108,
+        "mutations": 14,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 107,
+        "extinctAt": 50,
+        "endPop": 0,
+        "maxPop": 297,
+        "births": 115,
+        "mutations": 13,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 108,
+        "extinctAt": 51,
+        "endPop": 0,
+        "maxPop": 309,
+        "births": 121,
+        "mutations": 12,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 109,
+        "extinctAt": null,
+        "endPop": 1,
+        "maxPop": 301,
+        "births": 106,
+        "mutations": 17,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 110,
+        "extinctAt": 72,
+        "endPop": 0,
+        "maxPop": 320,
+        "births": 146,
+        "mutations": 13,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 111,
+        "extinctAt": 52,
+        "endPop": 0,
+        "maxPop": 317,
+        "births": 142,
+        "mutations": 14,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 112,
+        "extinctAt": null,
+        "endPop": 479,
+        "maxPop": 480,
+        "births": 2400,
+        "mutations": 287,
+        "candidates": 1,
+        "forksPassed": 1,
+        "best": {
+          "tick": 4,
+          "slot": 1,
+          "fromText": "TURN 3",
+          "toText": "CHARGE B",
+          "keptBand": 76050,
+          "restoredBand": 11,
+          "restoredExtinctAt": 27
+        }
+      },
+      {
+        "seed": 113,
+        "extinctAt": 50,
+        "endPop": 0,
+        "maxPop": 300,
+        "births": 112,
+        "mutations": 18,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 114,
+        "extinctAt": 54,
+        "endPop": 0,
+        "maxPop": 305,
+        "births": 154,
+        "mutations": 19,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 115,
+        "extinctAt": 62,
+        "endPop": 0,
+        "maxPop": 306,
+        "births": 125,
+        "mutations": 11,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 116,
+        "extinctAt": 50,
+        "endPop": 0,
+        "maxPop": 304,
+        "births": 128,
+        "mutations": 12,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 117,
+        "extinctAt": 55,
+        "endPop": 0,
+        "maxPop": 303,
+        "births": 113,
+        "mutations": 13,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 118,
+        "extinctAt": null,
+        "endPop": 1,
+        "maxPop": 318,
+        "births": 124,
+        "mutations": 7,
+        "candidates": 1,
+        "forksPassed": 1,
+        "best": {
+          "tick": 14,
+          "slot": 1,
+          "fromText": "TURN 3",
+          "toText": "CHARGE A",
+          "keptBand": 601,
+          "restoredBand": 3,
+          "restoredExtinctAt": 12
+        }
+      },
+      {
+        "seed": 119,
+        "extinctAt": 51,
+        "endPop": 0,
+        "maxPop": 296,
+        "births": 106,
+        "mutations": 13,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      },
+      {
+        "seed": 120,
+        "extinctAt": 67,
+        "endPop": 0,
+        "maxPop": 306,
+        "births": 144,
+        "mutations": 17,
+        "candidates": 0,
+        "forksPassed": 0,
+        "best": null
+      }
+    ]
+  }
+}

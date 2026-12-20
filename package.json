@@ -1,0 +1,26 @@
+{
+  "name": "prometheus",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A browser museum of things nobody programmed on purpose.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "search": "tsx scripts/search.ts",
+    "freeze": "tsx scripts/freeze-validate.ts",
+    "exhibit": "tsx scripts/build-exhibit.ts",
+    "verify": "tsx scripts/verify.ts",
+    "verify:clean": "tsx scripts/verify.ts --clean"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

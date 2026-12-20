@@ -5923,6 +5923,118 @@
       "restoredEqual": true,
       "restoredTraceEqual": true
     },
+    "mutationSensitivity": [
+      {
+        "perMille": 0,
+        "ratePct": 0,
+        "keptBandTicks": 131255,
+        "keptAliveEnd": 480,
+        "keptFinalHash": "b88110a98126060f",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "49295b9911655e43"
+      },
+      {
+        "perMille": 30,
+        "ratePct": 3,
+        "keptBandTicks": 128910,
+        "keptAliveEnd": 480,
+        "keptFinalHash": "8706f9aae652143a",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "bed09a2b59db7085"
+      },
+      {
+        "perMille": 60,
+        "ratePct": 6,
+        "keptBandTicks": 113811,
+        "keptAliveEnd": 477,
+        "keptFinalHash": "35250fbc1cc347c4",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "db0fe9b838d94afa"
+      },
+      {
+        "perMille": 120,
+        "ratePct": 12,
+        "keptBandTicks": 122927,
+        "keptAliveEnd": 479,
+        "keptFinalHash": "9811475b3a1bd737",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "6da37bd548cbe409"
+      },
+      {
+        "perMille": 180,
+        "ratePct": 18,
+        "keptBandTicks": 114455,
+        "keptAliveEnd": 480,
+        "keptFinalHash": "75ffd322249d6340",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "133c0aa92aa05775"
+      },
+      {
+        "perMille": 240,
+        "ratePct": 24,
+        "keptBandTicks": 115463,
+        "keptAliveEnd": 480,
+        "keptFinalHash": "7aa9da6aec96e898",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "49bf62f69f175d80"
+      },
+      {
+        "perMille": 360,
+        "ratePct": 36,
+        "keptBandTicks": 71882,
+        "keptAliveEnd": 275,
+        "keptFinalHash": "2d768fb53c3319ff",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 23,
+        "restoredFinalHash": "512f651021ac742a"
+      },
+      {
+        "perMille": 480,
+        "ratePct": 48,
+        "keptBandTicks": 97141,
+        "keptAliveEnd": 480,
+        "keptFinalHash": "aab1b7cff859a7b7",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "907cf51a9642c540"
+      },
+      {
+        "perMille": 700,
+        "ratePct": 70,
+        "keptBandTicks": 97334,
+        "keptAliveEnd": 479,
+        "keptFinalHash": "f99209cbf7a47d77",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 31,
+        "restoredFinalHash": "916d7736623e5718"
+      },
+      {
+        "perMille": 1000,
+        "ratePct": 100,
+        "keptBandTicks": 83041,
+        "keptAliveEnd": 478,
+        "keptFinalHash": "eb25b9dea026a684",
+        "restoredBandTicks": 12,
+        "restoredAliveEnd": 0,
+        "restoredExtinctAt": 30,
+        "restoredFinalHash": "d1f1065a600ed5e4"
+      }
+    ],
     "freshSchedules": [
       {
         "id": "F0",

@@ -161,6 +161,33 @@ function main() {
     `extinct at ${founderWorld.tick}, ${founderWorld.ledger.births} births`,
   );
 
+  console.log('\n[6b] Mutation-rate sensitivity (same fork snapshot, kernel rate 0–100%)');
+  let sensOk = true;
+  for (const entry of exhibit.verification.mutationSensitivity as any[]) {
+    const sK = fromSnapshot(snap);
+    sK.params.mutationPerMille = entry.perMille;
+    const k = runBranch(toSnapshot(sK), recipe.childId, recipe.window, false).metrics;
+    const sR = fromSnapshot(snap);
+    sR.params.mutationPerMille = entry.perMille;
+    const r = runBranch(toSnapshot(sR), recipe.childId, recipe.window, true).metrics;
+    const ok =
+      k.lineageBandTicks === entry.keptBandTicks &&
+      k.lineageAliveEnd === entry.keptAliveEnd &&
+      k.finalHash === entry.keptFinalHash &&
+      r.lineageBandTicks === entry.restoredBandTicks &&
+      r.lineageAliveEnd === entry.restoredAliveEnd &&
+      r.lineageExtinctAt === entry.restoredExtinctAt &&
+      r.finalHash === entry.restoredFinalHash &&
+      k.lineageAliveEnd > 0 &&
+      r.lineageAliveEnd === 0;
+    if (!ok) sensOk = false;
+  }
+  check(
+    'mutation-rate sweep reproduces (10 rates; kept survives, restored collapses at every rate)',
+    sensOk,
+    (exhibit.verification.mutationSensitivity as any[]).map((m: any) => `${m.ratePct}%:${m.keptAliveEnd}/${m.restoredAliveEnd}`).join(' '),
+  );
+
   console.log('\n[7] Fresh light schedules (including failures)');
   for (const entry of exhibit.verification.freshSchedules as any[]) {
     const snapF = JSON.parse(JSON.stringify(snap));

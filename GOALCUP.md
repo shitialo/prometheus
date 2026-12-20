@@ -81,8 +81,9 @@ npm ci && npm run verify
    hashes agree; the two fork starts differ in exactly one instruction slot and no other state.
 5. **Measured outcome** — kept family alive at 600, ≥ 3× restored band-ticks, restored extinct by
    +150, metrics and trace hashes equal to the record.
-6. **Controls** — unchanged-copy control (instruction restored, mutation disabled) and seed-1
-   founder-only control (mutation disabled) match the record.
+6. **Controls** — unchanged-copy control, sufficiency control (kept, mutation disabled), seed-1
+   founder-only control, and the 10-step mutation-rate sweep (0–100%, kept survives / restored
+   collapses at every rate) match the record.
 7. **Fresh light schedules** (F0–F6) — re-run all seven, compare numbers and pass/fail; assert the
    two recorded failures (F5, F6 — front speed 2) are still failures.
 8. **Fresh-seed replication** — re-run seeds 101–200 (100 seeds, not used in search or selection)
@@ -224,6 +225,10 @@ replication seeds that produced candidates; 16 candidates total.)
 - **Sufficiency control** (keep `WAIT`, disable all further mutation): 131,255 band-ticks, 480
   alive at 600, 3,575 births. The single birth edit alone is enough; the 476 later mutations in
   the normal kept branch are not needed for the trick.
+- **Mutation-rate sweep** (same fork snapshot, 10 rates 0–100%, 600 ticks each): kept family
+  alive at every rate (275–480 at end; 131,255 band-ticks at 0%, 122,927 at the frozen 12%, 83,041
+  at 100%) and restored always extinct at +23…+31 with 12 band-ticks. The contrast is not an
+  artifact of the 12% mutation setting.
 - Founder-only control at seed 1 (mutation disabled): 113 births, extinct at tick 49.
 
 Raw files: `evidence/search.json`, `evidence/validation.json`, `src/data/exhibit.json` (the
@@ -280,8 +285,9 @@ from `WAIT` to `TURN 3 (restored)`; the amber family blooms, the cyan family cir
 by +30 ticks. Watch the light-ticks counters diverge.
 
 0:50 — Scrub the timeline to tick 95 / 150 / 600, press step ±1, slow to 0.5×. Click any machine
-to inspect its id, ancestry, birth edit and program (try #0294 in each pane). Tick "dim other
-lineages" off to see founder stock.
+to inspect its id, ancestry, birth edit and program (try #0294 in each pane); a descendant's
+inspector offers **Back to the first copy (#0294) at the fork**. Tick "dim other lineages" off to
+see founder stock, or press "inspect #0294's family".
 
 1:20 — Read the family-alive divergence chart and the measured outcome table: 122,927 vs 12
 family light-ticks; 479 vs 0 alive at 600; extinction at +30; whole world empty in the undone
@@ -291,7 +297,8 @@ branch. The sufficiency line records the kept branch with all further mutation d
 1:40 — Open **Evidence** (nav or the button). Press **Verify replay in this browser** — five PASS
 lines appear in ~0.5 s (snapshot hash, determinism of both branches, recorded outcome, fresh
 schedules 5/7 with F5/F6 as honest failures). Skim the field search counts, selection rule, all
-five passing candidates, fresh schedules table, fresh seeds 101–200, controls, limitations.
+five passing candidates, fresh schedules table, mutation-rate sweep, fresh seeds 101–200,
+controls, limitations.
 
 2:15 — Press **Copy shareable recipe** (URL hash encodes seed/version/fork tick/child/slot/window).
 Optionally edit the hash to another candidate (e.g.

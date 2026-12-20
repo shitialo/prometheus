@@ -56,6 +56,15 @@ interface ExhibitData {
   verification: {
     snapshot: Record<string, unknown>;
     determinism: Record<string, unknown>;
+    mutationSensitivity: Array<{
+      perMille: number;
+      ratePct: number;
+      keptBandTicks: number;
+      keptAliveEnd: number;
+      restoredBandTicks: number;
+      restoredAliveEnd: number;
+      restoredExtinctAt: number | null;
+    }>;
     freshSchedules: Array<{
       id: string;
       desc: string;
@@ -714,10 +723,24 @@ function openInspector(id: number, branch: 'a' | 'b' | 'live') {
         <p class="insp-line">Born tick ${fmt(m.bornTick)} · parent ${m.parent < 0 ? '— (starter)' : '#' + pad4(m.parent)} · ${variantLabel}</p>
         ${editLine}
         <p class="insp-ancestry"><span class="muted">Ancestry</span> ${chain.join(' ← ')}</p>
+        ${branch !== 'live' && m.tag === 1 && m.id !== ex?.recipe.childId ? `<div class="insp-actions"><button class="btn-secondary small" id="inspector-back-root" type="button">Back to the first copy (#${pad4(ex!.recipe.childId)}) at the fork</button></div>` : ''}
       </div>
       <div class="code-listing insp-code">${lines.join('')}</div>
     </div>`;
   q('#inspector-close').addEventListener('click', clearInspector);
+  const backRoot = document.getElementById('inspector-back-root');
+  if (backRoot && ex) {
+    backRoot.addEventListener('click', () => {
+      tickFloat = 0;
+      holdUntil = 0;
+      playing = false;
+      updatePlayButton();
+      openInspector(ex!.recipe.childId, branch === 'b' ? 'b' : 'a');
+      dirty = true;
+      drawExhibit();
+      dirty = false;
+    });
+  }
   if (branch === 'live') {
     sendLive('livePause');
     livePlaying = false;
@@ -1023,6 +1046,22 @@ function renderDrawer() {
         </table>
       </div>
       <p class="ev-small">The two failures are the fast fronts (2 tiles/tick): a one-tile-per-tick runner cannot keep pace, so the trick is a speed match rather than light-following. That is the honest boundary of the exhibit.</p>
+    </section>
+
+    <section class="ev-section">
+      <h3>Mutation-rate sweep (same fork snapshot)</h3>
+      <p class="ev-small">Each row re-runs both branches for 600 ticks with only the mutation kernel's rate changed (the frozen exhibit uses 12%). Kept stays alive and restored collapses at every rate — the contrast is not an artifact of the 12% setting.</p>
+      <div class="table-scroll">
+        <table class="ev-table">
+          <thead><tr><th>Rate</th><th>Kept band-ticks</th><th>Kept alive</th><th>Undone band-ticks</th><th>Undone alive</th><th>Undone extinct at</th><th></th></tr></thead>
+          <tbody>${v.mutationSensitivity
+            .map(
+              (m: any) =>
+                `<tr><td class="mono">${m.ratePct}%</td><td class="num">${fmt(m.keptBandTicks)}</td><td class="num">${fmt(m.keptAliveEnd)}</td><td class="num">${fmt(m.restoredBandTicks)}</td><td class="num">${fmt(m.restoredAliveEnd)}</td><td class="num">${m.restoredExtinctAt === null ? '—' : '+' + m.restoredExtinctAt}</td><td><span class="verdict ${m.keptAliveEnd > 0 && m.restoredAliveEnd === 0 ? 'ok' : 'fail'}">${m.keptAliveEnd > 0 && m.restoredAliveEnd === 0 ? 'PASS' : 'FAIL'}</span></td></tr>`,
+            )
+            .join('')}</tbody>
+        </table>
+      </div>
     </section>
 
     <section class="ev-section">
@@ -1511,6 +1550,22 @@ async function boot() {
   openDrawer,
   closeDrawer,
   verify: runBrowserVerify,
+  locateDescendant(branch: 'a' | 'b' = 'a') {
+    if (!ex) return null;
+    const data = branch === 'a' ? ex.kept : ex.restored;
+    const ti = Math.max(0, Math.min(data.frames.length - 1, Math.floor(tickFloat)));
+    const f = data.frames[ti];
+    for (let i = 0; i < f.n; i++) {
+      if (f.tags[i] !== 1 || f.ids[i] === ex.recipe.childId) continue;
+      const canvas = branch === 'a' ? q<HTMLCanvasElement>('#canvas-a') : q<HTMLCanvasElement>('#canvas-b');
+      const r = canvas.getBoundingClientRect();
+      const s = Math.min((r.width - 28) / 72, (r.height - 42) / 40);
+      const ox = r.left + 20 + ((r.width - 28) - 72 * s) / 2;
+      const oy = r.top + 24 + ((r.height - 42) - 40 * s) / 2;
+      return { id: f.ids[i], x: f.xs[i], y: f.ys[i], clientX: ox + (f.xs[i] + 0.5) * s, clientY: oy + (f.ys[i] + 0.5) * s };
+    }
+    return null;
+  },
   locate(id: number, branch: 'a' | 'b' = 'a') {
     if (!ex) return null;
     const data = branch === 'a' ? ex.kept : ex.restored;

@@ -116,6 +116,26 @@ function main() {
   snapKeptNoMut.params.mutationPerMille = 0;
   const keptUnmutated = runBranch(toSnapshot(snapKeptNoMut), sel.childId, FORK_WINDOW, false);
 
+  // 3c. Mutation-rate sensitivity: vary the kernel rate on the same fork snapshot.
+  const sensitivityRates = [0, 30, 60, 120, 180, 240, 360, 480, 700, 1000];
+  const mutationSensitivity = sensitivityRates.map((perMille) => {
+    const s = fromSnapshot(snap);
+    s.params.mutationPerMille = perMille;
+    const k = runBranch(toSnapshot(s), sel.childId, FORK_WINDOW, false).metrics;
+    const r = runBranch(toSnapshot(s), sel.childId, FORK_WINDOW, true).metrics;
+    return {
+      perMille,
+      ratePct: perMille / 10,
+      keptBandTicks: k.lineageBandTicks,
+      keptAliveEnd: k.lineageAliveEnd,
+      keptFinalHash: k.finalHash,
+      restoredBandTicks: r.lineageBandTicks,
+      restoredAliveEnd: r.lineageAliveEnd,
+      restoredExtinctAt: r.lineageExtinctAt,
+      restoredFinalHash: r.finalHash,
+    };
+  });
+
   // 4. Founder-only control at the same seed (whole world, mutation disabled).
   const founderWorld = createWorld({ seed: sel.seed, params: { mutationPerMille: 0 } });
   let founderMaxPop = 0;
@@ -257,6 +277,7 @@ function main() {
       maxPop: founderMaxPop,
       births: founderWorld.ledger.births,
     },
+    mutationSensitivity,
     freshSchedules,
     freshSchedulesSummary: {
       total: freshSchedules.length,
@@ -282,6 +303,7 @@ function main() {
   console.log('kept, mutation disabled control', { band: keptUnmutated.metrics.lineageBandTicks, aliveEnd: keptUnmutated.metrics.lineageAliveEnd, births: keptUnmutated.metrics.lineageBirths });
   console.log('determinism', determinism);
   console.log('diff', founderDiffs, diffSlots, 'forkStartDiff', differingSlots, 'replayMatch', replayMatch, 'metricsMatchSearch', metricsMatchSearch, 'reproduceEqual', reproduceEqual);
+  console.log('mutation sweep:', mutationSensitivity.map((m) => `${m.ratePct}%:${m.keptAliveEnd}/${m.restoredAliveEnd}`).join(' '));
   console.log('fresh schedules:');
   for (const f of freshSchedules) console.log('  ', f.id, f.desc, 'kept', f.kept.bandTicks, f.kept.aliveEnd, 'restored', f.restored.bandTicks, f.restored.aliveEnd, 'pass', f.pass);
   console.log('fresh seeds', { extinct: freshSeeds.length - freshSurvivors, survived: freshSurvivors, candidates: freshCandidates, forksPassed: freshForksPassed });

@@ -92,6 +92,7 @@ function main() {
     verification: {
       snapshot: validation.snapshot,
       determinism: validation.determinism,
+      mutationSensitivity: validation.mutationSensitivity,
       freshSchedules: validation.freshSchedules,
       freshSchedulesSummary: validation.freshSchedulesSummary,
       freshSeeds: {

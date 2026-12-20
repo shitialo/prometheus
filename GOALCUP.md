@@ -479,3 +479,6 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   `cursor: pointer`; a pointer click opens `INSPECTING · LIVE WORLD — Machine #0368 · carries a
   mutation in its ancestry · born tick 28 · parent #0332` with the chain `#0368 ← #0332 ← #0294
   ← …`; no “back to first copy” button in live mode (as intended). Zero errors.
+- Auto-play loop verified end-to-end: at 4× speed (rAF frames forced by screenshots in the
+  headless harness) the tick climbed 230.7 → 276.0 → … → 590.7 → **600** (held at the window
+  end) → next frame restarted at **30.7** and kept playing. Zero errors.

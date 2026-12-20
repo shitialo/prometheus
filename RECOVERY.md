@@ -95,6 +95,15 @@ If something is off, these are the things that actually matter. Keep it short.
   above the fold. If you add hero content, re-check `08-laptop-1366x768.png` and the box rects
   in the QA table (Undo bottom must stay under ~420 px at 1366×768).
 
+
+## Reduced motion
+
+- `REDUCED_MOTION` in `src/ui/main.ts` reads `prefers-reduced-motion: reduce`. When true, the
+  initial replay and split view load paused at tick 0 (`updatePlayButton` shows Play); any explicit
+  press of Play (or a step/scrub) moves normally. `window.__prom.getState().reducedMotion` exposes
+  the flag for QA; emulate with CDP `Emulation.setEmulatedMedia`
+  `features=[{name:'prefers-reduced-motion', value:'reduce'}]` before loading.
+
 ## Rollback
 
 Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change

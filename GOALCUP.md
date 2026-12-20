@@ -389,10 +389,11 @@ scripts/survey.ts        optional extended survey (seeds 201–400) -> evidence/
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
 tests/sim.test.ts        17 deterministic unit/evidence tests
 evidence/*.json          raw search, validation & survey records
-docs/screenshots/        rendered UI captures used for QA:
+docs/screenshots/        rendered UI captures used for QA (refreshed from the final build):
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
-                         04-evidence-verify.png · 05-live-seed1.png · 06-mobile-split.png
-                         07-mobile-live.png
+                         04-evidence-drawer.png · 04-evidence-verify.png · 05-live-seed1.png
+                         06-inspector.png · 06-mobile-split.png · 07-mobile-390x844.png
+                         07-mobile-live.png · 08-laptop-1366x768.png
 GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ```
 
@@ -402,10 +403,14 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
 - Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
-  passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000, 1280×800,
-  1024×768 and 390×844 with no console errors, no horizontal overflow, **Undo above the fold at
-  every size** (a short-viewport media query compacts the hero at ≤840 px height: at 1366×768 the
-  Undo control sits at y 338–393 and 302 px of canvas is visible above the fold), a DOM audit finding zero unnamed buttons/inputs, duplicate ids or unlabeled
-  canvases, zero external resource requests, shared-recipe reload and invalid-recipe fallback
-  both working, live history bounded at 120 frames, worker replay ≈ 110–145 ms, split-view redraw
-  ≈ 5 ms at the population cap (after warm-up).
+  passed), `npm run verify:clean` (fresh archive checkout). Browser QA at 1440×1000, 1366×768,
+  1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above
+  the fold at every size** (a short-viewport media query compacts the hero at ≤840 px height: at
+  1366×768 the Undo control sits at y 338–393 and 302 px of canvas is visible above the fold).
+  A DOM audit found zero unnamed buttons/inputs, duplicate ids or unlabeled canvases; an
+  axe-core audit reported **0 violations** across the exhibit, split+inspector, evidence drawer
+  and live world; there are zero external resource requests; sub-path hosting was verified under
+  `/sub/`; shared-recipe reload and invalid-recipe fallback both work; live history is bounded at
+  120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on
+  explicit press; mobile 390×844 is overflow-free in exhibit, split and live states; worker
+  replay ≈ 110–145 ms; split-view redraw ≈ 5 ms at the population cap (after warm-up).

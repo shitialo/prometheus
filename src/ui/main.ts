@@ -205,6 +205,7 @@ function sendLive(cmd: string, extra: Record<string, unknown> = {}) {
 
 let ex: ExhibitState | null = null;
 let split = false;
+const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let playing = false;
 let tickFloat = 0;
 let speed = 1;
@@ -312,7 +313,7 @@ async function loadExhibit(recipe: Recipe, custom: boolean) {
 
   tickFloat = 0;
   holdUntil = 0;
-  playing = true;
+  playing = !REDUCED_MOTION;
   split = false;
   inspected = null;
   q('#inspector').hidden = true;
@@ -465,7 +466,7 @@ function setSplit(on: boolean, reset = true) {
   if (split && reset) {
     tickFloat = 0;
     holdUntil = 0;
-    playing = true;
+    playing = !REDUCED_MOTION;
     updatePlayButton();
   }
   rendererA.resize();
@@ -1564,6 +1565,7 @@ async function boot() {
       speed,
       window: ex?.recipe.window ?? 0,
       custom: ex?.custom ?? false,
+      reducedMotion: REDUCED_MOTION,
       workerMs: perf.workerMs,
       splitMachines: ex ? { kept: ex.kept.frames[0]?.n ?? 0, restored: ex.restored.frames[0]?.n ?? 0 } : null,
     };

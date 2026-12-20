@@ -16,6 +16,8 @@ evidence drawer, change rules and launch a fresh live world.
 
 - Local, static, deterministic TypeScript. No accounts, network, or runtime AI.
 - Shared headless simulation core + Web Worker + Canvas. MIT licence.
+- Accessible by construction (axe-core clean), respects `prefers-reduced-motion`, and ships
+  relative asset paths so `dist/` works at a domain root or any sub-path.
 
 ## Run
 
@@ -36,9 +38,9 @@ npm run verify:clean        # full clean-archive install check
 
 Full purpose, evidence tables, limitations and a three-minute demo route: **[GOALCUP.md](./GOALCUP.md)**.
 Recovery notes: **[RECOVERY.md](./RECOVERY.md)**. Evidence: `evidence/search.json`,
-`evidence/validation.json`, `src/data/exhibit.json`.
+`evidence/validation.json`, `evidence/survey.json`, `src/data/exhibit.json`.
 
-Rendered captures: `docs/screenshots/` (exhibit top, undo split, outcome cards, evidence verify,
-live world, mobile split).
+Rendered captures: `docs/screenshots/` (exhibit top, undo split, outcome cards, evidence drawer
+& in-browser verify, inspector, live world, mobile and short-laptop layouts).
 
 Repo: <https://github.com/shitialo/prometheus>

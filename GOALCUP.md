@@ -429,3 +429,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   shareable. Canvas hover was also checked against pixels: hovering a rendered amber
   machine sets `cursor:pointer` (canvas hit-test), and a pointer click there opened Machine #0438
   (“descendant of #0294”); clicking the empty grid clears the inspector.
+- Deep-link & hash routing checked: `#live=seed=7;mut=120;radius=13;speed=2` opens Live world
+  directly (seed 7, 12%, radius 13, speed 2; tick 34 after 2.2 s); clicking **Exhibit 001**
+  loads the replay and rewrites the hash to the recipe; clicking **Live world** restores the live
+  config and `#live=` hash; a programmatic `location.hash` change re-routes and restarts live
+  with the new rules (seed 3, 6%, radius 17). Zero console errors.

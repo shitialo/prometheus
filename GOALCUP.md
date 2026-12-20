@@ -104,7 +104,7 @@ Other useful checks:
 
 ```bash
 npm test               # 17 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
-npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
+npm run verify:clean   # git archive HEAD -> npm ci -> npm test -> byte-identical evidence rebuild -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
 npm run exhibit        # rebuild src/data/exhibit.json from evidence + snapshot

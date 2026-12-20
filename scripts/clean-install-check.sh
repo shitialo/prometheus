@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # PROMETHEUS — clean-install check from the committed tree.
-# Archives HEAD into a temp dir, installs locked deps, runs tests, builds, and verifies.
+# Archives HEAD into a temp dir, installs locked deps, runs tests, rebuilds evidence
+# and proves it is byte-identical, builds, and verifies.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d /tmp/prometheus-clean-XXXXXX)"
-trap 'rm -rf "$TMP"' EXIT
+MANIFEST="$(mktemp /tmp/prometheus-evidence-XXXXXX)"
+trap 'rm -rf "$TMP" "$MANIFEST"' EXIT
 
 echo "== clean checkout of HEAD -> $TMP"
 git -C "$ROOT" archive HEAD | tar -x -C "$TMP"
@@ -20,6 +22,13 @@ npm ci --no-audit --no-fund
 
 echo "== npm test"
 npm test
+
+echo "== rebuild evidence and check it is byte-identical"
+sha256sum evidence/search.json evidence/validation.json src/data/exhibit.json > "$MANIFEST"
+npm run search >/dev/null
+npm run freeze >/dev/null
+npm run exhibit >/dev/null
+sha256sum -c "$MANIFEST"
 
 echo "== npm run build"
 npm run build

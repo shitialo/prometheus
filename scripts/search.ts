@@ -161,7 +161,6 @@ function runSeed(seed: number): SeedResult {
 
 export function runSearch() {
   const results: SeedResult[] = [];
-  const t0 = Date.now();
   for (const seed of SEARCH_SEEDS) results.push(runSeed(seed));
 
   // Founder-only (mutation disabled) control runs over the same seeds.

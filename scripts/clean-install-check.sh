@@ -24,10 +24,11 @@ echo "== npm test"
 npm test
 
 echo "== rebuild evidence and check it is byte-identical"
-sha256sum evidence/search.json evidence/validation.json src/data/exhibit.json > "$MANIFEST"
+sha256sum evidence/search.json evidence/validation.json evidence/survey.json src/data/exhibit.json > "$MANIFEST"
 npm run search >/dev/null
 npm run freeze >/dev/null
 npm run exhibit >/dev/null
+npm run survey >/dev/null
 sha256sum -c "$MANIFEST"
 
 echo "== npm run build"

@@ -124,8 +124,9 @@ If something is off, these are the things that actually matter. Keep it short.
 - Committed evidence must be byte-deterministic: never store `Date.now()`/timestamps in
   `evidence/*.json` or `src/data/exhibit.json` (wall-clock timings belong on stdout). A single stray
   timing field makes `npm run search` dirty the tree even when every measured value matches.
-  Sanity check: run `npm run search && npm run freeze && npm run exhibit` twice and compare
-  `sha256sum` of `evidence/search.json`, `evidence/validation.json`, `src/data/exhibit.json`.
+  Sanity check: run `npm run search && npm run freeze && npm run exhibit && npm run survey`
+  twice and compare `sha256sum` of `evidence/search.json`, `evidence/validation.json`,
+  `evidence/survey.json`, `src/data/exhibit.json`.
 
 
 ## QA hook (`window.__prom`)

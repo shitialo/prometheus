@@ -96,9 +96,10 @@ npm ci && npm run verify
 9. **Build artifacts** — reports `dist/index.html` if present.
 
 All evidence files are byte-deterministic: two consecutive `npm run search && npm run freeze &&
-npm run exhibit` runs produce identical SHA-256 for `evidence/search.json`,
-`evidence/validation.json` and `src/data/exhibit.json` (wall-clock timings go to stdout only,
-never into the record).
+npm run exhibit` (and `npm run survey`) runs produce identical SHA-256 for `evidence/search.json`,
+`evidence/validation.json`, `evidence/survey.json` and `src/data/exhibit.json` (wall-clock timings
+go to stdout only, never into the record). `npm run verify:clean` repeats all four inside the
+clean archive.
 
 Other useful checks:
 

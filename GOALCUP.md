@@ -400,6 +400,7 @@ docs/screenshots/        rendered UI captures used for QA (refreshed from the fi
                          04-evidence-drawer.png · 04-evidence-verify.png · 05-live-seed1.png
                          06-inspector.png · 06-mobile-split.png · 07-mobile-390x844.png
                          07-mobile-live.png · 08-laptop-1366x768.png
+docs/QA.md               browser QA checklist (manual acceptance walk-through)
 GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ```
 

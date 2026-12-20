@@ -43,6 +43,7 @@ Recovery notes: **[RECOVERY.md](./RECOVERY.md)**. Evidence: `evidence/search.jso
 `evidence/validation.json`, `evidence/survey.json`, `src/data/exhibit.json`.
 
 Rendered captures: `docs/screenshots/` (exhibit top, undo split, outcome cards, evidence drawer
-& in-browser verify, inspector, live world, mobile and short-laptop layouts).
+& in-browser verify, inspector, live world, mobile and short-laptop layouts). Browser QA
+checklist: **[docs/QA.md](./docs/QA.md)**.
 
 Repo: <https://github.com/shitialo/prometheus>

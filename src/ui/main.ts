@@ -948,7 +948,12 @@ function showModeView(m: 'exhibit' | 'live') {
   mode = m;
   q('#exhibit-view').hidden = m !== 'exhibit';
   q('#live-view').hidden = m !== 'live';
-  document.querySelectorAll<HTMLButtonElement>('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === m));
+  document.querySelectorAll<HTMLButtonElement>('.nav-btn').forEach((b) => {
+    const active = b.dataset.nav === m;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   lastTs = performance.now();
 }
 

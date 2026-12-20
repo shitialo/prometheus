@@ -22,9 +22,24 @@ function reply(msg: FromWorker) {
   ctx.postMessage(msg);
 }
 
+function validateRecipeEdit(snap: Snapshot, recipe: Recipe): string | null {
+  const child = snap.machines.find((m) => m.id === recipe.childId);
+  if (!child) return `Machine #${recipe.childId} is not alive at fork tick ${recipe.forkTick}.`;
+  if (child.editSlot < 0) return `Machine #${recipe.childId} has no birth edit at fork tick ${recipe.forkTick}.`;
+  if (child.editSlot !== recipe.slot || child.editFrom !== recipe.from || child.editTo !== recipe.to) {
+    return `Recipe edit (slot ${recipe.slot}: ${recipe.from} → ${recipe.to}) does not match machine #${recipe.childId}'s birth edit (slot ${child.editSlot}: ${child.editFrom} → ${child.editTo}).`;
+  }
+  return null;
+}
+
 function simulate(id: number, recipe: Recipe, snapshot?: Snapshot) {
   const t0 = performance.now();
   const snap = snapshot ?? captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+  const invalid = validateRecipeEdit(snap, recipe);
+  if (invalid) {
+    reply({ type: 'error', id, message: invalid });
+    return;
+  }
   const snapshotHash = stateHash(fromSnapshot(snap));
   const kept = runBranchDetailed(snap, recipe.childId, recipe.window, false);
   const restored = runBranchDetailed(snap, recipe.childId, recipe.window, true);
@@ -43,6 +58,11 @@ function simulate(id: number, recipe: Recipe, snapshot?: Snapshot) {
 function verify(id: number, recipe: Recipe, snapshot: Snapshot | undefined, schedules: { id: string; schedule: LightSchedule }[]) {
   const t0 = performance.now();
   const snap = snapshot ?? captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+  const invalid = validateRecipeEdit(snap, recipe);
+  if (invalid) {
+    reply({ type: 'error', id, message: invalid });
+    return;
+  }
   const hash = stateHash(fromSnapshot(snap));
   const fork1 = runFork(snap, recipe.childId, recipe.window);
   const fork2 = runFork(snap, recipe.childId, recipe.window);

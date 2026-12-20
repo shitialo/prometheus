@@ -443,3 +443,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   (broken `#replay=` segments load the bundled recipe; non-numeric live params are ignored so the
   defaults apply; live params clamp to seed ≤ 2³¹−1, mutation ≤ slider max 30%, radius 7–21,
   speed 1 or 2). Zero console errors.
+- Tampered shared recipes are rejected, not silently mislabelled: the worker validates the
+  recipe's slot/from/to against the fork snapshot child (and that the child is alive with a birth
+  edit). Mismatched slot, mismatched edit bytes, missing child or a future fork tick each show the
+  error toast and fall back to the bundled exhibit; the genuine seed 33 recipe still loads as
+  custom. Zero console errors.

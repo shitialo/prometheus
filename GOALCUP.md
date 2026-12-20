@@ -434,3 +434,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   loads the replay and rewrites the hash to the recipe; clicking **Live world** restores the live
   config and `#live=` hash; a programmatic `location.hash` change re-routes and restarts live
   with the new rules (seed 3, 6%, radius 17). Zero console errors.
+- Shared-recipe window extremes checked: `window=10` loads in ≈330 ms (clock `/ 10`, scrub max 10,
+  split/clamp at tick 10 fine); `window=2000` loads in ≈620 ms (worker 333 ms) and split redraw at
+  tick 1500 takes ≈11 ms avg — no errors. This test caught and fixed the stage clock total staying
+  `/ 600` for custom windows; it now follows the recipe window.

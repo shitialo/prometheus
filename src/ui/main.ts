@@ -327,6 +327,8 @@ async function loadExhibit(recipe: Recipe, custom: boolean) {
     'Restore the one instruction changed at birth and run both histories from the fork, side by side.';
   const scrub = q<HTMLInputElement>('#scrub');
   scrub.max = String(recipe.window);
+  const clockTotal = q('.clock-total');
+  if (clockTotal) clockTotal.textContent = `/ ${recipe.window}`;
   scrub.value = '0';
 
   updateExhibitChrome();

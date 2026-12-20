@@ -464,7 +464,14 @@ main {
   justify-content: center;
   gap: 18px;
   flex-wrap: wrap;
-  padding: 16px 8px 6px;
+  padding: 2px 8px 14px;
+}
+
+.legend-inspect {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--amber-strong);
 }
 
 .undo-btn {

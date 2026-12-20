@@ -62,6 +62,19 @@
             <div class="stage-clock"><span class="clock-label">FORK +</span><span id="tick-now">000</span><span class="clock-total">/ 600</span></div>
           </div>
 
+          <div class="undo-row">
+            <button id="undo-btn" class="undo-btn" aria-pressed="false" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+              </svg>
+              <span id="undo-label">Undo the change</span>
+            </button>
+            <div class="undo-hint" id="undo-hint">
+              Restore the one instruction changed at birth and run both histories from the fork, side by side.
+            </div>
+          </div>
+
           <div class="panes" id="panes">
             <div class="pane" id="pane-a">
               <div class="pane-head">
@@ -102,19 +115,6 @@
             </div>
           </div>
 
-          <div class="undo-row">
-            <button id="undo-btn" class="undo-btn" aria-pressed="false" type="button">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 14 4 9l5-5" />
-                <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-              </svg>
-              <span id="undo-label">Undo the change</span>
-            </button>
-            <div class="undo-hint" id="undo-hint">
-              Restore the one instruction changed at birth and run both histories from the fork, side by side.
-            </div>
-          </div>
-
           <div class="transport">
             <div class="transport-group">
               <button class="icon-btn" id="play-btn" aria-label="Pause" type="button"></button>
@@ -138,6 +138,7 @@
             <span><span class="glyph glyph-dust"></span> other machines</span>
             <span><span class="glyph glyph-square"></span> family, change undone</span>
             <span><span class="glyph glyph-band"></span> light band (≥9 refills)</span>
+            <button class="link-btn legend-inspect" id="inspect-family-btn" type="button">inspect #0294's family</button>
             <span class="legend-right">click a machine to inspect · space play/pause · ← → step · U undo</span>
           </div>
         </section>

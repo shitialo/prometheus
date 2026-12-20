@@ -1115,6 +1115,28 @@ function wireEvents() {
   q('#goto-live-2').addEventListener('click', () => setMode('live'));
   q('#open-evidence-2').addEventListener('click', openDrawer);
   q('#copy-recipe').addEventListener('click', () => void copyText(recipeUrl(), 'Shareable recipe link copied.'));
+  q('#inspect-family-btn').addEventListener('click', () => {
+    if (!ex) return;
+    const ti = Math.max(0, Math.min(ex.kept.frames.length - 1, Math.floor(tickFloat)));
+    const f = ex.kept.frames[ti];
+    let found = -1;
+    for (let i = 0; i < f.n; i++) {
+      if (f.ids[i] === ex.recipe.childId) {
+        found = ex.recipe.childId;
+        break;
+      }
+    }
+    if (found < 0) {
+      for (let i = 0; i < f.n; i++) {
+        if (f.tags[i] === 1) {
+          found = f.ids[i];
+          break;
+        }
+      }
+    }
+    if (found >= 0) openInspector(found, 'a');
+    else showToast('No living member of the #0294 family at this tick in the kept branch.');
+  });
 
   // drawer
   q('#close-evidence').addEventListener('click', closeDrawer);

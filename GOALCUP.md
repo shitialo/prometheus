@@ -426,4 +426,6 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - After first load the app works fully offline (CDP network emulation: split, scrub and the
   in-browser verify 5/0 all pass with `navigator.onLine === false`, zero external requests); the
   default load also writes the replay recipe hash into the address bar so the bare URL is
-  shareable.
+  shareable. Canvas hover was also checked against pixels: hovering a rendered amber
+  machine sets `cursor:pointer` (canvas hit-test), and a pointer click there opened Machine #0438
+  (“descendant of #0294”); clicking the empty grid clears the inspector.

@@ -816,11 +816,19 @@ function renderLiveFeed() {
 function startLive() {
   if (!liveRenderer) {
     liveRenderer = new WorldRenderer(q<HTMLCanvasElement>('#canvas-live'));
-    q<HTMLCanvasElement>('#canvas-live').addEventListener('click', (ev) => {
+    const liveCanvasEl = q<HTMLCanvasElement>('#canvas-live');
+    liveCanvasEl.addEventListener('click', (ev) => {
       if (!liveRenderer || liveFrames.length === 0) return;
       const id = liveRenderer.hitTest(ev.clientX, ev.clientY, liveTickFloat);
       if (id !== null) openInspector(id, 'live');
       else clearInspector();
+    });
+    liveCanvasEl.addEventListener('mousemove', (ev) => {
+      if (!liveRenderer || liveFrames.length === 0) return;
+      liveCanvasEl.style.cursor = liveRenderer.hitTest(ev.clientX, ev.clientY, liveTickFloat) !== null ? 'pointer' : '';
+    });
+    liveCanvasEl.addEventListener('mouseleave', () => {
+      liveCanvasEl.style.cursor = '';
     });
   }
   const seedEl = q<HTMLInputElement>('#live-seed');
@@ -1285,6 +1293,20 @@ function parseLiveHash(hash: string): Partial<LiveCfg> | null {
 function wireEvents() {
   q('#canvas-a').addEventListener('click', (ev) => onExhibitCanvasClick('a', ev));
   q('#canvas-b').addEventListener('click', (ev) => onExhibitCanvasClick('b', ev));
+  for (const [sel, branch] of [
+    ['#canvas-a', 'a'],
+    ['#canvas-b', 'b'],
+  ] as const) {
+    const c = q<HTMLCanvasElement>(sel);
+    c.addEventListener('mousemove', (ev) => {
+      if (!ex) return;
+      const r = branch === 'a' ? rendererA : rendererB;
+      c.style.cursor = r.hitTest(ev.clientX, ev.clientY, tickFloat) !== null ? 'pointer' : '';
+    });
+    c.addEventListener('mouseleave', () => {
+      c.style.cursor = '';
+    });
+  }
 
   q('#undo-btn').addEventListener('click', () => setSplit(!split));
   q('#play-btn').addEventListener('click', togglePlay);

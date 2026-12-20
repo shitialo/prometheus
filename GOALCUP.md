@@ -414,3 +414,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on
   explicit press; mobile 390×844 is overflow-free in exhibit, split and live states; worker
   replay ≈ 110–145 ms; split-view redraw ≈ 5 ms at the population cap (after warm-up).
+- Pointer journey (real clicks, no test hooks): load → **Undo the change** → pause → scrub to tick 95
+  → inspect #0294's family → Evidence → **Verify replay in this browser** (5 PASS / 0 FAIL) → Esc →
+  Live world → seed 2, mutation 20%, radius 17 → Launch → pause. Completed with zero console errors;
+  load-to-ready ≈ 336 ms including a 117 ms worker replay; live world reached tick 28 in ≈ 1.4 s.

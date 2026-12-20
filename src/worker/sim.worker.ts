@@ -7,7 +7,7 @@
  *  - live worlds (frozen rules, tunable parameters)
  */
 import type { LightSchedule, SimParams } from '../sim/config';
-import { captureForkSnapshot, runBranch, runFork } from '../sim/fork';
+import { captureForkSnapshot, runBranch, runFork, validateRecipeEdit } from '../sim/fork';
 import { programToHex } from '../sim/isa';
 import { runBranchDetailed } from '../sim/replay';
 import { stepWorld } from '../sim/sim';
@@ -20,16 +20,6 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
 function reply(msg: FromWorker) {
   ctx.postMessage(msg);
-}
-
-function validateRecipeEdit(snap: Snapshot, recipe: Recipe): string | null {
-  const child = snap.machines.find((m) => m.id === recipe.childId);
-  if (!child) return `Machine #${recipe.childId} is not alive at fork tick ${recipe.forkTick}.`;
-  if (child.editSlot < 0) return `Machine #${recipe.childId} has no birth edit at fork tick ${recipe.forkTick}.`;
-  if (child.editSlot !== recipe.slot || child.editFrom !== recipe.from || child.editTo !== recipe.to) {
-    return `Recipe edit (slot ${recipe.slot}: ${recipe.from} → ${recipe.to}) does not match machine #${recipe.childId}'s birth edit (slot ${child.editSlot}: ${child.editFrom} → ${child.editTo}).`;
-  }
-  return null;
 }
 
 function simulate(id: number, recipe: Recipe, snapshot?: Snapshot) {

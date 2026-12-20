@@ -9,6 +9,23 @@ import { fromSnapshot, stateHash, toSnapshot } from './snapshot';
 import type { Machine, Snapshot, WorldState } from './types';
 import { createWorld, lightAt } from './world';
 
+/**
+ * Validate that a shared recipe's edit description matches the actual birth edit of the fork
+ * child in the snapshot. Returns an error message, or null when the recipe is consistent.
+ */
+export function validateRecipeEdit(
+  snap: Snapshot,
+  edit: { childId: number; slot: number; from: number; to: number },
+): string | null {
+  const child = snap.machines.find((m) => m.id === edit.childId);
+  if (!child) return `Machine #${edit.childId} is not alive at fork tick ${snap.tick}.`;
+  if (child.editSlot < 0) return `Machine #${edit.childId} has no birth edit at fork tick ${snap.tick}.`;
+  if (child.editSlot !== edit.slot || child.editFrom !== edit.from || child.editTo !== edit.to) {
+    return `Recipe edit (slot ${edit.slot}: ${edit.from} → ${edit.to}) does not match machine #${edit.childId}'s birth edit (slot ${child.editSlot}: ${child.editFrom} → ${child.editTo}).`;
+  }
+  return null;
+}
+
 export interface BranchMetrics {
   branch: 'kept' | 'restored';
   childId: number;

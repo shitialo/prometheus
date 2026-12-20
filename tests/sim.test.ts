@@ -8,7 +8,7 @@ import {
   W,
   WORLD_VERSION,
 } from '../src/sim/config';
-import { branchCheckpoints, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
+import { branchCheckpoints, captureForkSnapshot, runBranch, runFork, validateRecipeEdit } from '../src/sim/fork';
 import { canonicalize, disasm, enc, explain, OP, opOf, argOf, PROGRAM_LEN, programFromHex, programToHex } from '../src/sim/isa';
 import { stepWorld, totalCharge } from '../src/sim/sim';
 import { cloneState, fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
@@ -198,6 +198,18 @@ describe('instruction set & mutation kernel invariants', () => {
       expect(e.to).toBe(canonicalize(opOf(e.to), argOf(e.to)));
       expect(e.tick).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('recipe validation', () => {
+  it('accepts the genuine birth edit and rejects mismatched or missing-child recipes', () => {
+    const snap = captureForkSnapshot({ seed: 1, tick: 9, childId: 294 });
+    const ok = { childId: 294, slot: 1, from: 515, to: 768 };
+    expect(validateRecipeEdit(snap, ok)).toBeNull();
+    expect(validateRecipeEdit(snap, { ...ok, slot: 5 })).toContain('does not match');
+    expect(validateRecipeEdit(snap, { ...ok, to: 2 })).toContain('does not match');
+    expect(validateRecipeEdit(snap, { ...ok, childId: 99999 })).toContain('not alive');
+    expect(validateRecipeEdit(snap, { ...ok, childId: 1 })).toContain('no birth edit');
   });
 });
 

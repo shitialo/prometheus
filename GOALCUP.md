@@ -103,7 +103,7 @@ never into the record).
 Other useful checks:
 
 ```bash
-npm test               # 17 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
+npm test               # 18 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, recipe validation, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> npm ci -> npm test -> byte-identical evidence rebuild -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -394,7 +394,7 @@ scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
 scripts/survey.ts        optional extended survey (seeds 201–400) -> evidence/survey.json
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> byte-identical evidence rebuild -> build -> verify
 .github/workflows/ci.yml  GitHub Actions: npm ci -> test -> build -> verify on push/PR
-tests/sim.test.ts        17 deterministic unit/evidence tests
+tests/sim.test.ts        18 deterministic unit/evidence tests
 evidence/*.json          raw search, validation & survey records
 docs/screenshots/        rendered UI captures used for QA (refreshed from the final build):
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
@@ -417,7 +417,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   <https://github.com/shitialo/prometheus/releases/tag/v1.0.0> and **v1.0.1** (responsive, a11y
   and robustness polish) at <https://github.com/shitialo/prometheus/releases/tag/v1.0.1>.
 - Fresh clone from GitHub (commit `437bbed`) re-checked on a clean machine path: `npm ci` (44
-  packages), `npm test` 17/17, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
+  packages), `npm test` 18/18, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
   `npm run verify:clean` exit 0 — the public repo alone is sufficient to reproduce everything.
 - Secret hygiene re-audited: no `.env`/credential/key paths in the full git history, and
   `git grep` across tracked files finds no token/private-key/password patterns or email
@@ -425,7 +425,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Dev-server smoke (`npm run dev`, Vite 8 module worker): load-to-ready 441 ms (worker 120 ms),
   in-browser verify 5/0, only same-origin resources, zero console errors. `npm audit` (prod and
   dev) reports **0 vulnerabilities**; `.nvmrc` pins Node 22.
-- Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
+- Final gates: `npm ci`, `npm test` (18 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout, evidence byte-identical rebuild). Browser QA at 1440×1000, 1366×768,
   1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above
   the fold at every size** (a short-viewport media query compacts the hero at ≤840 px height and

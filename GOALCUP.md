@@ -469,3 +469,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   land on the last value paused; six live↔exhibit cycles end on exhibit with tick preserved;
   5 drawer open/Esc cycles end closed; two hash changes 60 ms apart settle on the last hash
   (bundled seed 1) with custom=false. Zero console errors throughout.
+- Live-world controls verified end-to-end: seed 2 → extinction overlay at tick 53 (156 births,
+  15 mutations) → **Launch again** restarts cleanly; 4× speed; pause + step moves tick 16→17;
+  **Random** changed seed 2→984236; front-speed 2 button updates the HUD and the world collapses
+  (pop 2 at tick 44); **Copy live recipe link** fallback toast shows
+  `…/#live=seed=984236;mut=120;radius=15;speed=2`. Zero console errors.

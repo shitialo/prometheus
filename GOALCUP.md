@@ -411,6 +411,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Fresh clone from GitHub (commit `437bbed`) re-checked on a clean machine path: `npm ci` (44
   packages), `npm test` 17/17, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
   `npm run verify:clean` exit 0 — the public repo alone is sufficient to reproduce everything.
+- Secret hygiene re-audited: no `.env`/credential/key paths in the full git history, and
+  `git grep` across tracked files finds no token/private-key/password patterns or email
+  addresses (screenshots included in the path audit).
 - Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout, evidence byte-identical rebuild). Browser QA at 1440×1000, 1366×768,
   1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above

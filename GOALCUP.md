@@ -296,10 +296,11 @@ to inspect its id, ancestry, birth edit and program (try #0294 in each pane); a 
 inspector offers **Back to the first copy (#0294) at the fork**. Tick "dim other lineages" off to
 see founder stock, or press "inspect #0294's family".
 
-1:20 — Read the family-alive divergence chart and the measured outcome table: 122,927 vs 12
-family light-ticks; 479 vs 0 alive at 600; extinction at +30; whole world empty in the undone
-branch. The sufficiency line records the kept branch with all further mutation disabled
-(131,255 light-ticks, 480 alive).
+1:20 — The code card states the match plainly (copy 1 tile/tick east = light band 1 tile/tick
+east → mismatch 0). Read the family-alive divergence chart and the measured outcome table:
+122,927 vs 12 family light-ticks; 479 vs 0 alive at 600; extinction at +30; whole world empty in
+the undone branch. The sufficiency line records the kept branch with all further mutation
+disabled (131,255 light-ticks, 480 alive).
 
 1:40 — Open **Evidence** (nav or the button). Press **Verify replay in this browser** — five PASS
 lines appear in ~0.5 s (snapshot hash, determinism of both branches, recorded outcome, fresh
@@ -313,9 +314,10 @@ Optionally edit the hash to another candidate (e.g.
 re-simulates that recipe in the worker and shows its fork.
 
 2:35 — Click **Live world**. The frozen rules start in a worker with seed 1, amber = mutated
-lineages. Change seed to 2 → extinction overlay at tick ~53; launch again / pick another seed;
-change mutation chance, band radius (width readout), front speed 2 (watch why the trick fails
-there); share the live recipe link.
+lineages. The **mutation ticker** lists the latest single-instruction edits at birth (tick, id,
+slot, old → new). Change seed to 2 → extinction overlay at tick ~53; launch again / pick another
+seed; change mutation chance, band radius (width readout), front speed 2 (watch why the trick
+fails there); share the live recipe link.
 
 2:55 — `npm ci && npm run verify` in the repo prints ALL CHECKS PASSED (repeatable from scratch,
 ~2 s), and `npm run verify:clean` repeats it from a fresh archive checkout.

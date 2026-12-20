@@ -225,6 +225,7 @@ let livePlaying = false;
 let liveDirty = false;
 let liveSpeedMult = 1;
 let liveMaxSeenId = 0;
+let liveFeed: Array<{ tick: number; text: string }> = [];
 const liveCfg: LiveCfg = { seed: 1, mut: 120, radius: 15, front: 1 };
 
 const perf = { workerMs: 0, drawAvg: 0, drawMax: 0, draws: 0, drawTotal: 0 };
@@ -344,6 +345,7 @@ function updateExhibitChrome() {
   const r = ex.recipe;
   const f = EX.featured;
   if (!ex.custom) {
+    q('#match-block').hidden = false;
     q('#hero-kicker').textContent = EX.kicker;
     q('#hero-deck').innerHTML = EX.deck;
     q('#hero-note').innerHTML =
@@ -355,6 +357,7 @@ function updateExhibitChrome() {
     q('#label-a-sub').textContent = `${EX.featured.fromText} → ${EX.featured.toText}`;
     q('#label-b-sub').textContent = `${EX.featured.fromText} restored`;
   } else {
+    q('#match-block').hidden = true;
     q('#hero-kicker').textContent = `SHARED RECIPE · ${r.worldVersion.toUpperCase()} · SEED ${r.seed} · TICK ${r.forkTick}`;
     q('#hero-note').innerHTML =
       '<span class="pill cyan">shared recipe</span><span>Re-simulated from a shared recipe in the worker: same world core, same deterministic rules. The recorded evidence below refers to the featured exhibit.</span>';
@@ -796,6 +799,19 @@ function updateLiveChrome() {
   });
 }
 
+function renderLiveFeed() {
+  const el = q('#live-feed');
+  if (liveFeed.length === 0) {
+    el.innerHTML = '<span class="muted">Waiting for the first mutation…</span>';
+    return;
+  }
+  el.innerHTML = liveFeed
+    .slice()
+    .reverse()
+    .map((f, i) => `<div class="feed-line${i === 0 ? ' newest' : ''}"><span class="feed-tick">t${f.tick}</span>${f.text}</div>`)
+    .join('');
+}
+
 function startLive() {
   if (!liveRenderer) {
     liveRenderer = new WorldRenderer(q<HTMLCanvasElement>('#canvas-live'));
@@ -815,6 +831,8 @@ function startLive() {
   liveFrames = [];
   liveMeta = {};
   liveMaxSeenId = 0;
+  liveFeed = [];
+  renderLiveFeed();
   liveCurrent = null;
   liveTickFloat = 0;
   livePlaying = true;
@@ -853,9 +871,18 @@ function startLive() {
 function onLiveFrame(lf: LiveFrame) {
   if (mode !== 'live' || !liveRenderer) return;
   liveCurrent = lf;
+  let feedChanged = false;
   for (const m of lf.metaAdded) {
     liveMeta[String(m.id)] = m;
     if (m.id > liveMaxSeenId) liveMaxSeenId = m.id;
+    if (m.editSlot >= 0) {
+      liveFeed.push({ tick: m.bornTick, text: `#${pad4(m.id)} · slot ${m.editSlot}: ${disasm(m.editFrom)} → ${disasm(m.editTo)}` });
+      feedChanged = true;
+    }
+  }
+  if (feedChanged) {
+    if (liveFeed.length > 6) liveFeed = liveFeed.slice(-6);
+    renderLiveFeed();
   }
   // Bound live memory: keep the last 120 ticks (enough for 30-tick trails) and
   // prune ancestry metadata for ids far behind the newest birth.

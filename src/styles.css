@@ -1647,3 +1647,83 @@ main {
 .insp-actions {
   margin-top: 10px;
 }
+
+/* ------------------------------------------------------------- speed match */
+
+.match-block {
+  margin: 14px 0 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 5px;
+}
+
+.match-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.match-k {
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-size: 9.5px;
+}
+
+.match-v {
+  color: var(--ink);
+}
+
+.match-v.amber {
+  color: var(--amber-strong);
+}
+
+.match-note {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  color: var(--muted) !important;
+  margin: 0 !important;
+}
+
+/* --------------------------------------------------------------- live feed */
+
+.live-feed-block {
+  grid-column: 1 / -1;
+}
+
+.live-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 152px;
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(6, 11, 22, 0.6);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.feed-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.72;
+}
+
+.feed-line.newest {
+  opacity: 1;
+  color: var(--amber-strong);
+}
+
+.feed-tick {
+  color: var(--muted);
+  margin-right: 6px;
+}

@@ -168,6 +168,14 @@
             <p class="code-founder">
               Founder program, shared by all 240 starters: <code>MOVE · TURN 3 · JMP 0</code> — a one-tile circle.
             </p>
+            <div id="match-block">
+              <div class="match-block" aria-label="Why the change works">
+                <div class="match-row"><span class="match-k">copy's speed</span><span class="match-v amber">1 tile / tick east</span></div>
+                <div class="match-row"><span class="match-k">light band</span><span class="match-v">1 tile / tick east</span></div>
+                <div class="match-row"><span class="match-k">mismatch</span><span class="match-v">0</span></div>
+              </div>
+              <p class="match-note">No sensing. The founder circles; the copy walks straight. Its heading happens to match the front's speed.</p>
+            </div>
           </article>
 
           <article class="card prediction-card">
@@ -332,6 +340,10 @@
             </div>
             <div class="control-block share-block">
               <button class="btn-secondary" id="live-copy-recipe" type="button">Copy live recipe link</button>
+            </div>
+            <div class="control-block live-feed-block">
+              <div class="control-label">Mutation ticker <span class="muted">latest single-instruction edits at birth</span></div>
+              <div id="live-feed" class="live-feed"><span class="muted">Waiting for the first mutation…</span></div>
             </div>
           </div>
         </section>

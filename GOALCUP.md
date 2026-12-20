@@ -431,7 +431,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on
   explicit press; phones down to 320×568 are overflow-free in exhibit, split and live states, and
   a ≤560 px phone hero keeps Undo above the fold (375×667: y 447–494; 390×844: y 447–494;
-  320×568: y 516–564); worker
+  320×568: y 516–564); landscape phones ≤430 px tall get an ultra-short hero that hides the deck
+  paragraph (667×375: Undo y 242–297; 844×390: y 242–297 with 20 px of canvas visible); worker
   replay ≈ 110–145 ms; split-view redraw ≈ 5 ms at the population cap (after warm-up).
 - Pointer journey (real clicks, no test hooks): load → **Undo the change** → pause → scrub to tick 95
   → inspect #0294's family → Evidence → **Verify replay in this browser** (5 PASS / 0 FAIL) → Esc →

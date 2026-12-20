@@ -104,6 +104,10 @@ If something is off, these are the things that actually matter. Keep it short.
 - `@media (max-width: 560px)` compacts the phone hero (topbar 8 px padding, 34 px title, 13 px
   deck, 17 px undo). Measured Undo rects: 375×667 y 447–494, 390×844 y 447–494, 320×568
   y 516–564 — all above the fold, no horizontal overflow. Re-check if you add hero text.
+- `@media (max-width: 899px) and (max-height: 430px)` handles landscape phones / very short
+  windows: hides `.hero-deck` (the paragraph) and shrinks title/padding so Undo stays visible
+  (667×375: hero 126 px, Undo y 242–297; 844×390: same with 20 px of canvas above the fold).
+  Do not hide `.hero-note` — it carries the recorded-replay label and the Undo instruction.
 
 
 ## Reduced motion

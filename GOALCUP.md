@@ -410,6 +410,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ## 9. Closing status
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
+- GitHub Actions CI (`.github/workflows/ci.yml`, Node 22, actions v5) runs `npm ci`, `npm test`,
+  `npm run build`, `npm run verify` on every push; verified green in ~20 s on the public repo
+  (<https://github.com/shitialo/prometheus/actions>). README carries the status badge.
 - Milestone tags and GitHub releases: **v1.0.0** (core exhibit & evidence) at
   <https://github.com/shitialo/prometheus/releases/tag/v1.0.0> and **v1.0.1** (responsive, a11y
   and robustness polish) at <https://github.com/shitialo/prometheus/releases/tag/v1.0.1>.

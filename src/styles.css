@@ -1586,3 +1586,60 @@ main {
     animation-duration: 0.001ms !important;
   }
 }
+
+/* ------------------------------------------------------------- divergence chart */
+
+.chart-wrap {
+  margin: 14px 0 2px;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 14, 26, 0.55);
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 10px;
+}
+
+.lg-kept,
+.lg-undone {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.lg-kept {
+  background: var(--amber);
+}
+
+.lg-undone {
+  background: var(--cyan);
+  margin-left: 8px;
+}
+
+#chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5.2 / 1;
+}

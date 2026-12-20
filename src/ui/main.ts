@@ -73,6 +73,7 @@ interface ExhibitData {
       candidates: number;
       forksPassed: number;
       examples: Array<Record<string, unknown>>;
+      examplesTotal?: number;
     };
   };
   search: typeof searchData.search;
@@ -217,6 +218,8 @@ const perf = { workerMs: 0, drawAvg: 0, drawMax: 0, draws: 0, drawTotal: 0 };
 
 const rendererA = new WorldRenderer(q<HTMLCanvasElement>('#canvas-a'));
 const rendererB = new WorldRenderer(q<HTMLCanvasElement>('#canvas-b'));
+const chartCanvas = q<HTMLCanvasElement>('#chart');
+const chartCtx = chartCanvas.getContext('2d') as CanvasRenderingContext2D;
 
 function prefix(trace: TracePoint[], key: 'lineageBand' | 'lineageCore'): number[] {
   const out: number[] = [];
@@ -318,6 +321,7 @@ async function loadExhibit(recipe: Recipe, custom: boolean) {
   loading.hidden = true;
   rendererA.resize();
   rendererB.resize();
+  drawChart();
   dirty = true;
   setHashSilently('#replay=' + recipeString(recipe));
 }
@@ -468,6 +472,123 @@ function stepBy(delta: number) {
   dirty = false;
 }
 
+function drawChart() {
+  if (!ex) return;
+  const canvas = chartCanvas;
+  const ctx = chartCtx;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.max(220, canvas.clientWidth || 460);
+  const ch = Math.max(60, canvas.clientHeight || 92);
+  if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  const ml = 28;
+  const mr = 10;
+  const mt = 8;
+  const mb = 16;
+  const w = cw - ml - mr;
+  const h = ch - mt - mb;
+  const win = ex.recipe.window;
+  const kept = ex.kept.trace;
+  const rest = ex.restored.trace;
+  let maxV = 1;
+  for (const p of kept) if (p.lineageAlive > maxV) maxV = p.lineageAlive;
+  for (const p of rest) if (p.lineageAlive > maxV) maxV = p.lineageAlive;
+  maxV = Math.max(10, Math.ceil(maxV / 100) * 100);
+  const xOf = (t: number) => ml + (Math.max(0, Math.min(win, t)) / win) * w;
+  const yOf = (v: number) => mt + h - (v / maxV) * h;
+
+  ctx.font = '9px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (const frac of [0, 0.5, 1]) {
+    const y = yOf(maxV * frac);
+    ctx.strokeStyle = 'rgba(140, 165, 210, 0.11)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ml, Math.round(y) + 0.5);
+    ctx.lineTo(ml + w, Math.round(y) + 0.5);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(140, 155, 185, 0.62)';
+    ctx.fillText(fmt(maxV * frac), ml - 5, y);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = 'rgba(140, 155, 185, 0.62)';
+  for (const t of [0, Math.round(win / 4), Math.round(win / 2), Math.round((3 * win) / 4), win]) {
+    ctx.fillText(String(t), xOf(t), mt + h + 4);
+  }
+
+  const drawSeries = (trace: TracePoint[], color: string, fill: string | null, dashed: boolean) => {
+    if (trace.length === 0) return;
+    if (fill) {
+      ctx.beginPath();
+      for (let i = 0; i < trace.length; i++) {
+        const x = xOf(trace[i].t);
+        const y = yOf(trace[i].lineageAlive);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(xOf(trace[trace.length - 1].t), yOf(0));
+      ctx.lineTo(xOf(trace[0].t), yOf(0));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    for (let i = 0; i < trace.length; i++) {
+      const x = xOf(trace[i].t);
+      const y = yOf(trace[i].lineageAlive);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash(dashed ? [3, 3] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  drawSeries(rest, 'rgba(121, 208, 226, 0.95)', null, true);
+  drawSeries(kept, 'rgba(255, 198, 112, 0.98)', 'rgba(255, 196, 110, 0.10)', false);
+
+  // cursor at the current playback position
+  const t = Math.max(0, Math.min(win, tickFloat));
+  const ti = Math.max(0, Math.min(kept.length - 1, Math.floor(t)));
+  const cx = xOf(t);
+  ctx.strokeStyle = 'rgba(240, 235, 220, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath();
+  ctx.moveTo(Math.round(cx) + 0.5, mt);
+  ctx.lineTo(Math.round(cx) + 0.5, mt + h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255, 208, 138, 0.98)';
+  ctx.beginPath();
+  ctx.arc(cx, yOf(kept[ti].lineageAlive), 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  const rt = Math.max(0, Math.min(rest.length - 1, Math.floor(t)));
+  ctx.fillStyle = 'rgba(121, 208, 226, 0.98)';
+  ctx.beginPath();
+  ctx.arc(cx, yOf(rest[rt].lineageAlive), 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // end labels
+  const kEnd = kept.length ? kept[kept.length - 1].lineageAlive : 0;
+  const rEnd = rest.length ? rest[rest.length - 1].lineageAlive : 0;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+  ctx.fillStyle = 'rgba(255, 210, 140, 0.95)';
+  ctx.fillText(`${fmt(kEnd)} alive`, ml + w - 2, Math.max(mt + 5, yOf(kEnd) - 10));
+  ctx.fillStyle = 'rgba(121, 208, 226, 0.95)';
+  ctx.fillText(`${fmt(rEnd)} alive`, ml + w - 2, Math.max(mt + 5, yOf(rEnd) - 10));
+  canvas.setAttribute('aria-label', `Line chart of family population over the ${win}-tick window: kept branch ends at ${fmt(kEnd)} alive, undone branch ends at ${fmt(rEnd)} alive.`);
+}
+
 function drawExhibit() {
   if (!ex) return;
   const t0 = performance.now();
@@ -490,6 +611,7 @@ function drawExhibit() {
   perf.drawAvg = perf.drawTotal / perf.draws;
   if (dt > perf.drawMax) perf.drawMax = dt;
   updateHud();
+  drawChart();
 }
 
 function updateHud() {
@@ -904,8 +1026,8 @@ function renderDrawer() {
     </section>
 
     <section class="ev-section">
-      <h3>Fresh seeds, not used in the search (101–120)</h3>
-      <p>${v.freshSeeds.worldsExtinct}/${v.freshSeeds.seeds.length} worlds went extinct before the search window closed; ${v.freshSeeds.worldsSurvived} survived; ${v.freshSeeds.candidates} first-generation candidates appeared; ${v.freshSeeds.forksPassed}/${v.freshSeeds.candidates} fork tests passed. Same phenomenon, new weather — reproducible, not guaranteed.</p>
+      <h3>Fresh seeds, not used in the search (${v.freshSeeds.seeds[0]}–${v.freshSeeds.seeds[v.freshSeeds.seeds.length - 1]})</h3>
+      <p>${v.freshSeeds.worldsExtinct}/${v.freshSeeds.seeds.length} worlds went extinct before the search window closed; ${v.freshSeeds.worldsSurvived} survived; ${v.freshSeeds.candidates} first-generation candidates appeared; ${v.freshSeeds.forksPassed}/${v.freshSeeds.candidates} fork tests passed. Every qualifying candidate replaced <code>TURN 3</code> with a non-turning instruction. Same phenomenon, new weather — reproducible, not guaranteed. Showing ${v.freshSeeds.examples.length} of ${v.freshSeeds.examplesTotal ?? v.freshSeeds.examples.length} qualifying seeds (${v.freshSeeds.candidates} candidates total; highest kept band-ticks first).</p>
       <div class="table-scroll">
         <table class="ev-table">
           <thead><tr><th>Seed</th><th>Tick</th><th>Change</th><th>Kept band-ticks</th><th>Undone band-ticks</th><th>Undone extinct at</th></tr></thead>

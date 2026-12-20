@@ -12,16 +12,16 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_PARAMS,
   DEFAULT_SCHEDULE,
-  LIGHT_BAND_THRESHOLD,
   W,
   WORLD_VERSION,
   type LightSchedule,
 } from '../src/sim/config';
 import { alignedSchedule, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
-import { disasm, PROGRAM_LEN, programToHex } from '../src/sim/isa';
+import { PROGRAM_LEN } from '../src/sim/isa';
 import { stepWorld } from '../src/sim/sim';
 import { fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
 import { createWorld, FOUNDER_HEX, lightAt, mod } from '../src/sim/world';
+import { replicateSeeds } from '../src/sim/replicate';
 import type { Snapshot } from '../src/sim/types';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -174,84 +174,13 @@ function main() {
     };
   });
 
-  // 6. Fresh seeds (not used for search or selection): does the same phenomenon appear?
-  const freshSeeds = Array.from({ length: 20 }, (_, i) => 101 + i);
-  const freshSeedResults: Array<Record<string, unknown>> = [];
-  let freshSurvivors = 0;
-  let freshCandidates = 0;
-  let freshForksPassed = 0;
-  for (const seed of freshSeeds) {
-    const st = createWorld({ seed, recordMutations: true });
-    const seen = new Set<number>();
-    let maxPop = 0;
-    interface Ev { id: number; tick: number; parent: number; child: number; slot: number; from: number; to: number; founderParent: boolean; band: number; aliveNow: number; lastAlive: number; }
-    const evs = new Map<number, Ev>();
-    for (let t = 0; t < 450; t++) {
-      stepWorld(st);
-      if (st.machines.length > maxPop) maxPop = st.machines.length;
-      for (const e of st.mutationLog!) {
-        if (seen.has(e.id)) continue;
-        seen.add(e.id);
-        const par = st.machines.find((m) => m.id === e.parent);
-        evs.set(e.id, { ...e, founderParent: par ? programToHex(par.prog) === FOUNDER_HEX : false, band: 0, aliveNow: 0, lastAlive: e.tick });
-      }
-      for (const s of evs.values()) s.aliveNow = 0;
-      for (const m of st.machines) {
-        if (m.lineage < 0) continue;
-        const s = evs.get(m.lineage);
-        if (!s) continue;
-        if (lightAt(m.x, st.tick, st.schedule) >= LIGHT_BAND_THRESHOLD) s.band++;
-        s.aliveNow++;
-        s.lastAlive = st.tick;
-      }
-      if (st.machines.length === 0) break;
-    }
-    const survived = st.machines.length > 0;
-    if (survived) freshSurvivors++;
-    const cands = [...evs.values()].filter((s) => s.founderParent && s.lastAlive - s.tick >= 150 && s.band >= 150 && s.aliveNow >= 1);
-    freshCandidates += cands.length;
-    let passed = 0;
-    let best: Record<string, unknown> | null = null;
-    for (const c of cands.slice(0, 3)) {
-      try {
-        const s = captureForkSnapshot({ seed, tick: c.tick, childId: c.child });
-        const f = runFork(s, c.child, FORK_WINDOW);
-        const p =
-          f.kept.metrics.lineageAliveEnd > 0 &&
-          f.kept.metrics.lineageBandTicks >= 3 * Math.max(1, f.restored.metrics.lineageBandTicks) &&
-          f.restored.metrics.lineageExtinctAt !== null &&
-          f.restored.metrics.lineageExtinctAt <= 150;
-        if (p) {
-          passed++;
-          freshForksPassed++;
-          if (!best) {
-            best = {
-              tick: c.tick,
-              slot: c.slot,
-              fromText: disasm(c.from),
-              toText: disasm(c.to),
-              keptBand: f.kept.metrics.lineageBandTicks,
-              restoredBand: f.restored.metrics.lineageBandTicks,
-              restoredExtinctAt: f.restored.metrics.lineageExtinctAt,
-            };
-          }
-        }
-      } catch (err) {
-        // ignore capture failures for this tiny exploratory replication
-      }
-    }
-    freshSeedResults.push({
-      seed,
-      extinctAt: survived ? null : st.tick,
-      endPop: st.machines.length,
-      maxPop,
-      births: st.ledger.births,
-      mutations: st.ledger.mutations,
-      candidates: cands.length,
-      forksPassed: passed,
-      best,
-    });
-  }
+  // 6. Fresh seeds (100 seeds, not used for search or selection).
+  const freshSeeds = Array.from({ length: 100 }, (_, i) => 101 + i);
+  const replication = replicateSeeds(freshSeeds);
+  const freshSeedResults = replication.results;
+  const freshSurvivors = replication.worldsSurvived;
+  const freshCandidates = replication.candidates;
+  const freshForksPassed = replication.forksPassed;
 
   // 7. Verify search metrics match this replay.
   const searchCand = search.search.candidatesTested.find((c: any) => c.seed === sel.seed && c.eventId === sel.eventId);

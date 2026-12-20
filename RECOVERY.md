@@ -8,7 +8,7 @@ If something is off, these are the things that actually matter. Keep it short.
   number here invalidates every hash and evidence file. Do not edit casually.
 - **Evidence pipeline (in order):**
   1. `npm run search` → `evidence/search.json` (seeds 1–40, 450 ticks, selection rule, candidate forks)
-  2. `npm run freeze` → `evidence/validation.json` (featured fork, controls, fresh schedules F0–F6, fresh seeds 101–120)
+  2. `npm run freeze` → `evidence/validation.json` (featured fork, controls, fresh schedules F0–F6, fresh seeds 101–200)
   3. `npm run exhibit` → `src/data/exhibit.json` (bundled snapshot + record used by the app)
   4. `npm test && npm run build && npm run verify`
 - **Never hand-edit** `src/data/exhibit.json` or pass/fail flags in evidence JSON. Regenerate; the

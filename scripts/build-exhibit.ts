@@ -100,7 +100,12 @@ function main() {
         worldsSurvived: validation.freshSeeds.worldsSurvived,
         candidates: validation.freshSeeds.candidates,
         forksPassed: validation.freshSeeds.forksPassed,
-        examples: validation.freshSeeds.results.filter((r: any) => r.best).map((r: any) => ({ seed: r.seed, ...r.best })),
+        examplesTotal: validation.freshSeeds.results.filter((r: any) => r.best).length,
+        examples: validation.freshSeeds.results
+          .filter((r: any) => r.best)
+          .sort((a: any, b: any) => b.best.keptBand - a.best.keptBand)
+          .slice(0, 6)
+          .map((r: any) => ({ seed: r.seed, ...r.best })),
       },
     },
     search: {

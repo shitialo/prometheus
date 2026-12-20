@@ -85,8 +85,9 @@ npm ci && npm run verify
    founder-only control (mutation disabled) match the record.
 7. **Fresh light schedules** (F0–F6) — re-run all seven, compare numbers and pass/fail; assert the
    two recorded failures (F5, F6 — front speed 2) are still failures.
-8. **Fresh-seed replication** — re-run seeds 101–120 (not used in search) and match the recorded
-   counts (16/20 extinct, 4 survivors, 4 candidates, 4 forks passed).
+8. **Fresh-seed replication** — re-run seeds 101–200 (100 seeds, not used in search or selection)
+   and match the recorded counts (82/100 extinct, 18 survivors, 16 candidates, 16/16 forks passed)
+   plus the top-example table.
 9. **Build artifacts** — reports `dist/index.html` if present.
 
 Other useful checks:
@@ -201,11 +202,15 @@ a speed match plus selection, not light-following or sensing.
 
 ### 4.5 Fresh-seed replication (not used in search or selection)
 
-Seeds 101–120 with the frozen world: 16/20 worlds went extinct before the search window closed,
-4 survived, 4 first-generation candidates appeared, and **4/4 fork tests passed** (e.g. seed 104:
-`TURN 3 → LOAD A, 4`, kept 61,989 band-ticks vs restored 10, restored extinct at +24; seed 112:
-`TURN 3 → CHARGE B`, kept 76,050 vs 11, extinct at +27; seed 118: `TURN 3 → CHARGE A`). Same
-phenomenon, new weather — reproducible, not guaranteed.
+Seeds 101–200 (100 fresh seeds) with the frozen world: **82/100** worlds went extinct before the
+450-tick search window closed, **18** survived, **16** first-generation candidates appeared (in 15
+seeds), and **16/16 fork tests passed**. Every qualifying candidate was again a `TURN 3`
+replacement that stops the turn (`LOAD A`, `CHARGE B`, `JEQ`, `NOP`, `JGT`, `LIGHT`, `TURN 0`,
+`SUB A, B`). Strongest examples: seed 171 `TURN 3 → NOP` kept 124,756 band-ticks; seed 189
+`TURN 3 → TURN 0` kept 123,372; seed 185 `TURN 3 → JGT 14, 6` kept 123,105; seed 135
+`TURN 3 → LOAD A, 13` kept 122,544; seed 126 `TURN 3 → JEQ 6, 10` kept 119,165. Same phenomenon,
+new weather — reproducible, not guaranteed. (The in-app drawer lists the six strongest of the 15
+replication seeds that produced candidates; 16 candidates total.)
 
 ### 4.6 Determinism & controls
 
@@ -278,13 +283,15 @@ by +30 ticks. Watch the light-ticks counters diverge.
 to inspect its id, ancestry, birth edit and program (try #0294 in each pane). Tick "dim other
 lineages" off to see founder stock.
 
-1:20 — Read the measured outcome table: 122,927 vs 12 family light-ticks; 479 vs 0 alive at 600;
-extinction at +30; whole world empty in the undone branch.
+1:20 — Read the family-alive divergence chart and the measured outcome table: 122,927 vs 12
+family light-ticks; 479 vs 0 alive at 600; extinction at +30; whole world empty in the undone
+branch. The sufficiency line records the kept branch with all further mutation disabled
+(131,255 light-ticks, 480 alive).
 
 1:40 — Open **Evidence** (nav or the button). Press **Verify replay in this browser** — five PASS
 lines appear in ~0.5 s (snapshot hash, determinism of both branches, recorded outcome, fresh
 schedules 5/7 with F5/F6 as honest failures). Skim the field search counts, selection rule, all
-five passing candidates, fresh schedules table, fresh seeds 101–120, controls, limitations.
+five passing candidates, fresh schedules table, fresh seeds 101–200, controls, limitations.
 
 2:15 — Press **Copy shareable recipe** (URL hash encodes seed/version/fork tick/child/slot/window).
 Optionally edit the hash to another candidate (e.g.
@@ -307,8 +314,9 @@ there); share the live recipe link.
   report's failures (F5, F6) show the effect breaks at front speed 2. Do not claim the family
   "follows" light.
 - **Rare, not universal.** 35/40 search seeds go extinct before tick 450; only 5 produce a
-  qualifying family. Fresh seeds 101–120: 4/20 survivors, 4/4 fork tests passed. The winner was
-  selected by a pre-registered rule from all passing candidates (all five are disclosed).
+  qualifying family. Fresh seeds 101–200: 82/100 extinct, 18 survived, 16 candidates (15 seeds),
+  16/16 fork tests passed; every winning edit again removed the turn. The winner was selected by a pre-registered rule from all passing candidates (all
+  five are disclosed).
 - **Finite window.** "Alive at end" means at fork + 600 ticks, at the 480-machine cap — not
   forever; the kept world is crowded.
 - **Simple heredity.** One parent, one fixed uniform mutation kernel, no recombination, no
@@ -356,6 +364,7 @@ evidence/*.json          raw search & validation records
 docs/screenshots/        rendered UI captures used for QA:
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
                          04-evidence-verify.png · 05-live-seed1.png · 06-mobile-split.png
+                         07-mobile-live.png
 GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ```
 

@@ -11,12 +11,13 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_PARAMS, DEFAULT_SCHEDULE, LIGHT_BAND_THRESHOLD, WORLD_VERSION } from '../src/sim/config';
+import { DEFAULT_PARAMS, DEFAULT_SCHEDULE, WORLD_VERSION } from '../src/sim/config';
 import { captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
-import { disasm, PROGRAM_LEN, programToHex } from '../src/sim/isa';
+import { disasm, PROGRAM_LEN } from '../src/sim/isa';
 import { stepWorld } from '../src/sim/sim';
 import { fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
-import { createWorld, FOUNDER_HEX, lightAt } from '../src/sim/world';
+import { createWorld, FOUNDER_HEX } from '../src/sim/world';
+import { replicateSeeds } from '../src/sim/replicate';
 import { runSearch } from './search';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -188,58 +189,19 @@ function main() {
   const schedSummary = exhibit.verification.freshSchedulesSummary;
   check('fresh-schedule summary honest (5 pass / 2 fail)', schedSummary.total === 7 && schedSummary.passed === 5 && JSON.stringify(schedSummary.failed) === JSON.stringify(['F5', 'F6']));
 
-  console.log('\n[8] Fresh-seed replication (seeds 101..120, not used in search)');
-  const seeds: number[] = exhibit.verification.freshSeeds.seeds;
-  let survived = 0;
-  let candidates = 0;
-  let forksPassed = 0;
-  for (const seed of seeds) {
-    const st = createWorld({ seed, recordMutations: true });
-    const seen = new Set<number>();
-    interface Ev { id: number; tick: number; parent: number; child: number; slot: number; from: number; to: number; founderParent: boolean; band: number; aliveNow: number; lastAlive: number; }
-    const evs = new Map<number, Ev>();
-    for (let t = 0; t < 450; t++) {
-      stepWorld(st);
-      for (const e of st.mutationLog!) {
-        if (seen.has(e.id)) continue;
-        seen.add(e.id);
-        const par = st.machines.find((m) => m.id === e.parent);
-        evs.set(e.id, { ...e, founderParent: par ? programToHex(par.prog) === FOUNDER_HEX : false, band: 0, aliveNow: 0, lastAlive: e.tick });
-      }
-      for (const s of evs.values()) s.aliveNow = 0;
-      for (const m of st.machines) {
-        if (m.lineage < 0) continue;
-        const s = evs.get(m.lineage);
-        if (!s) continue;
-        if (lightAt(m.x, st.tick, st.schedule) >= LIGHT_BAND_THRESHOLD) s.band++;
-        s.aliveNow++;
-        s.lastAlive = st.tick;
-      }
-      if (st.machines.length === 0) break;
-    }
-    if (st.machines.length > 0) survived++;
-    const cands = [...evs.values()].filter((s) => s.founderParent && s.lastAlive - s.tick >= 150 && s.band >= 150 && s.aliveNow >= 1);
-    candidates += cands.length;
-    for (const c of cands.slice(0, 3)) {
-      try {
-        const s = captureForkSnapshot({ seed, tick: c.tick, childId: c.child });
-        const f = runFork(s, c.child, 600);
-        const ok =
-          f.kept.metrics.lineageAliveEnd > 0 &&
-          f.kept.metrics.lineageBandTicks >= 3 * Math.max(1, f.restored.metrics.lineageBandTicks) &&
-          f.restored.metrics.lineageExtinctAt !== null &&
-          f.restored.metrics.lineageExtinctAt <= 150;
-        if (ok) forksPassed++;
-      } catch {
-        /* ignore */
-      }
-    }
-  }
+  console.log('\n[8] Fresh-seed replication (seeds 101..200, not used in search or selection)');
   const fs0 = exhibit.verification.freshSeeds;
+  const rep = replicateSeeds(fs0.seeds);
   check(
     'fresh-seed replication counts match record',
-    survived === fs0.worldsSurvived && seeds.length - survived === fs0.worldsExtinct && candidates === fs0.candidates && forksPassed === fs0.forksPassed,
-    `${survived}/${seeds.length} survived, ${candidates} candidates, ${forksPassed} forks passed`,
+    rep.worldsSurvived === fs0.worldsSurvived && rep.worldsExtinct === fs0.worldsExtinct && rep.candidates === fs0.candidates && rep.forksPassed === fs0.forksPassed,
+    `${rep.worldsSurvived}/${rep.seeds.length} survived, ${rep.candidates} candidates, ${rep.forksPassed} forks passed`,
+  );
+  const repExamples = (rep.results.filter((r) => r.best) as Array<{ best: { keptBand: number } }>).map((r) => r.best.keptBand).sort((a, b) => b - a).slice(0, 6);
+  check(
+    'fresh-seed example table matches record',
+    JSON.stringify(repExamples) === JSON.stringify((fs0.examples as Array<{ keptBand: number }>).map((e) => e.keptBand)),
+    `top examples ${repExamples.join(', ')}`,
   );
 
   console.log('\n[9] Build artifacts');

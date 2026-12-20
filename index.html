@@ -174,6 +174,17 @@
             <div class="card-kicker">PREDICTION, THEN MEASUREMENT</div>
             <h2>What should happen</h2>
             <p id="prediction-text"></p>
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Family alive across the window</span>
+                <span class="chart-legend"><span class="lg-kept"></span> kept <span class="lg-undone"></span> undone</span>
+              </div>
+              <canvas
+                id="chart"
+                role="img"
+                aria-label="Line chart of family population over the 600-tick window: the kept branch rises to 479, the undone branch falls to zero at tick 30."
+              ></canvas>
+            </div>
             <h3 class="table-title">
               Measured over 600 ticks <span class="muted" id="outcome-note">from the same fork, identical inputs</span>
             </h3>

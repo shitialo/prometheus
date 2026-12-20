@@ -978,16 +978,28 @@ function setMode(m: 'exhibit' | 'live') {
 // Evidence drawer
 // ---------------------------------------------------------------------------
 
+let drawerReturnFocus: HTMLElement | null = null;
+
 function openDrawer() {
+  const drawer = q<HTMLElement>('#evidence-drawer');
+  if (drawer.hidden && document.activeElement instanceof HTMLElement) drawerReturnFocus = document.activeElement;
   q('#drawer-backdrop').hidden = false;
-  q('#evidence-drawer').hidden = false;
+  drawer.hidden = false;
   document.body.classList.add('drawer-open');
+  q<HTMLButtonElement>('#close-evidence').focus({ preventScroll: true });
 }
 
 function closeDrawer() {
+  const wasOpen = !q<HTMLElement>('#evidence-drawer').hidden;
   q('#drawer-backdrop').hidden = true;
-  q('#evidence-drawer').hidden = true;
+  q<HTMLElement>('#evidence-drawer').hidden = true;
   document.body.classList.remove('drawer-open');
+  if (wasOpen) {
+    const fallback = document.querySelector<HTMLButtonElement>('.nav-btn[data-nav="exhibit"]');
+    const target = drawerReturnFocus && drawerReturnFocus.isConnected ? drawerReturnFocus : fallback;
+    target?.focus({ preventScroll: true });
+    drawerReturnFocus = null;
+  }
 }
 
 function downloadJson(name: string, obj: unknown) {
@@ -1413,6 +1425,28 @@ function wireEvents() {
     if (ev.key === 'Escape') {
       if (!q('#evidence-drawer').hidden) closeDrawer();
       else if (inspected) clearInspector();
+      return;
+    }
+    if (!q('#evidence-drawer').hidden) {
+      // Keep keyboard focus inside the modal evidence dialog; ignore exhibit shortcuts.
+      if (ev.key === 'Tab') {
+        const drawer = q<HTMLElement>('#evidence-drawer');
+        const focusables = Array.from(
+          drawer.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]'),
+        ).filter((el) => !el.hidden && el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement;
+          if (ev.shiftKey && (active === first || !drawer.contains(active))) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && (active === last || !drawer.contains(active))) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
+      }
       return;
     }
     if (mode !== 'exhibit') return;

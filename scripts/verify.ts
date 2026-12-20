@@ -243,6 +243,24 @@ function main() {
     `top examples ${repExamples.join(', ')}`,
   );
 
+  // Optional extended survey (seeds 201–400): regenerate with `npm run survey`; check internal consistency.
+  if (existsSync(resolve(ROOT, 'evidence/survey.json'))) {
+    const survey = JSON.parse(readFileSync(resolve(ROOT, 'evidence/survey.json'), 'utf8'));
+    const c = survey.counts;
+    const consistent =
+      c.worlds === survey.seeds.count &&
+      c.worldsExtinct + c.worldsSurvived === c.worlds &&
+      c.candidates === survey.candidateSeeds.reduce((a: number, r: { candidates: number }) => a + r.candidates, 0) &&
+      c.forksPassed === survey.candidateSeeds.reduce((a: number, r: { forksPassed: number }) => a + r.forksPassed, 0) &&
+      survey.allWinnersSlot1TurnLoss === true &&
+      survey.candidateSeeds.every((r: any) => r.best.fromText === 'TURN 3' && r.best.slot === 1);
+    check(
+      'extended survey (seeds 201–400) is internally consistent (npm run survey regenerates)',
+      consistent,
+      `${c.worldsExtinct}/${c.worlds} extinct, ${c.worldsSurvived} survived, ${c.candidates} candidates, ${c.forksPassed} forks passed`,
+    );
+  }
+
   console.log('\n[9] Build artifacts');
   if (existsSync(resolve(ROOT, 'dist/index.html'))) {
     const size = statSync(resolve(ROOT, 'dist/index.html')).size;

@@ -14,7 +14,8 @@
     "freeze": "tsx scripts/freeze-validate.ts",
     "exhibit": "tsx scripts/build-exhibit.ts",
     "verify": "tsx scripts/verify.ts",
-    "verify:clean": "bash scripts/clean-install-check.sh"
+    "verify:clean": "bash scripts/clean-install-check.sh",
+    "survey": "tsx scripts/survey.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

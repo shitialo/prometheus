@@ -377,7 +377,7 @@ function updateExhibitChrome() {
   } else {
     suEl.hidden = true;
   }
-  q('#fresh-line').innerHTML = `Fresh light schedules: <strong>${EX.verification.freshSchedulesSummary.passed} of ${EX.verification.freshSchedulesSummary.total}</strong> passed · failures: ${EX.verification.freshSchedulesSummary.failed.join(', ')} (front speed 2) · <button class="link-btn" id="fresh-open" type="button">see evidence</button>`;
+  q('#fresh-line').innerHTML = `${ex.custom ? 'Featured exhibit evidence — ' : ''}Fresh light schedules: <strong>${EX.verification.freshSchedulesSummary.passed} of ${EX.verification.freshSchedulesSummary.total}</strong> passed · failures: ${EX.verification.freshSchedulesSummary.failed.join(', ')} (front speed 2) · <button class="link-btn" id="fresh-open" type="button">see evidence</button>`;
   q('#fresh-open').addEventListener('click', openDrawer);
   const s = q<HTMLInputElement>('#scrub');
   s.max = String(r.window);

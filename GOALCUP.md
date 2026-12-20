@@ -91,7 +91,8 @@ npm ci && npm run verify
    two recorded failures (F5, F6 — front speed 2) are still failures.
 8. **Fresh-seed replication** — re-run seeds 101–200 (100 seeds, not used in search or selection)
    and match the recorded counts (82/100 extinct, 18 survivors, 16 candidates, 16/16 forks passed)
-   plus the top-example table.
+   plus the top-example table; also checks internal consistency of the optional extended survey
+   (seeds 201–400, regenerate with `npm run survey`).
 9. **Build artifacts** — reports `dist/index.html` if present.
 
 Other useful checks:
@@ -102,6 +103,7 @@ npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> n
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
 npm run exhibit        # rebuild src/data/exhibit.json from evidence + snapshot
+npm run survey         # optional extended survey (seeds 201–400, ~3 s) -> evidence/survey.json
 ```
 
 Rebuilding evidence from scratch (deterministic, ~3 s total):
@@ -215,6 +217,13 @@ replacement that stops the turn (`LOAD A`, `CHARGE B`, `JEQ`, `NOP`, `JGT`, `LIG
 `TURN 3 → LOAD A, 13` kept 122,544; seed 126 `TURN 3 → JEQ 6, 10` kept 119,165. Same phenomenon,
 new weather — reproducible, not guaranteed. (The in-app drawer lists the six strongest of the 15
 replication seeds that produced candidates; 16 candidates total.)
+
+**Extended survey (optional, seeds 201–400, `npm run survey` → `evidence/survey.json`):** 172/200
+worlds extinct, 28 survived, 27 first-generation candidates, **27/27 fork tests passed**; every
+winning edit was again a slot-1 `TURN 3` replacement (classes: `LIGHT A` ×3, `WAIT` ×2, `NOP` ×2,
+`LIGHT B` ×2, then `CHARGE A/B`, `JGT`, `JEQ`, `LOAD A/B`, `TURN 0`, `SUB A, B`, `ADD A, B` ×1
+each). Combined across seeds 101–400: **254/300 extinct, 46 survived, 43 candidates, 43/43 forks
+passed**, zero non-`TURN 3` winners.
 
 ### 4.6 Determinism & controls
 
@@ -376,9 +385,10 @@ scripts/search.ts        field search + pre-registered rule + fork tests -> evid
 scripts/freeze-validate.ts  fork challenge, controls, fresh schedules, fresh seeds -> evidence/validation.json
 scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
 scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
+scripts/survey.ts        optional extended survey (seeds 201–400) -> evidence/survey.json
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
 tests/sim.test.ts        17 deterministic unit/evidence tests
-evidence/*.json          raw search & validation records
+evidence/*.json          raw search, validation & survey records
 docs/screenshots/        rendered UI captures used for QA:
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
                          04-evidence-verify.png · 05-live-seed1.png · 06-mobile-split.png

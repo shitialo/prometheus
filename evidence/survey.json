@@ -1,0 +1,439 @@
+{
+  "generatedBy": "scripts/survey.ts",
+  "worldVersion": "prometheus-1",
+  "frozen": {
+    "params": {
+      "stepBudget": 3,
+      "maxCharge": 60,
+      "startCharge": 36,
+      "upkeep": 1,
+      "moveCost": 2,
+      "copyThreshold": 40,
+      "copyCost": 24,
+      "childCharge": 12,
+      "maxPop": 480,
+      "mutationPerMille": 120,
+      "initialPop": 240
+    },
+    "schedule": {
+      "id": "S0",
+      "speed": 1,
+      "phase": 0,
+      "radius": 15,
+      "bands": 1
+    }
+  },
+  "seeds": {
+    "first": 201,
+    "last": 400,
+    "count": 200
+  },
+  "ticksPerSeed": 450,
+  "forkWindow": 600,
+  "counts": {
+    "worlds": 200,
+    "worldsExtinct": 172,
+    "worldsSurvived": 28,
+    "candidates": 27,
+    "forksPassed": 27
+  },
+  "winningEditClasses": [
+    {
+      "toText": "LIGHT A",
+      "count": 3
+    },
+    {
+      "toText": "WAIT",
+      "count": 2
+    },
+    {
+      "toText": "NOP",
+      "count": 2
+    },
+    {
+      "toText": "LIGHT B",
+      "count": 2
+    },
+    {
+      "toText": "CHARGE B",
+      "count": 1
+    },
+    {
+      "toText": "CHARGE A",
+      "count": 1
+    },
+    {
+      "toText": "JGT 12, 8",
+      "count": 1
+    },
+    {
+      "toText": "LOAD B, 9",
+      "count": 1
+    },
+    {
+      "toText": "JEQ 11, 10",
+      "count": 1
+    },
+    {
+      "toText": "JEQ 10, 14",
+      "count": 1
+    },
+    {
+      "toText": "JGT 2, 15",
+      "count": 1
+    },
+    {
+      "toText": "LOAD A, 0",
+      "count": 1
+    },
+    {
+      "toText": "SUB A, B",
+      "count": 1
+    },
+    {
+      "toText": "JEQ 5, 6",
+      "count": 1
+    },
+    {
+      "toText": "JEQ 5, 14",
+      "count": 1
+    },
+    {
+      "toText": "LOAD A, 11",
+      "count": 1
+    },
+    {
+      "toText": "TURN 0",
+      "count": 1
+    },
+    {
+      "toText": "ADD A, B",
+      "count": 1
+    }
+  ],
+  "allWinnersSlot1TurnLoss": true,
+  "candidateSeeds": [
+    {
+      "seed": 219,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 2,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "CHARGE B",
+        "keptBand": 621,
+        "restoredBand": 8,
+        "restoredExtinctAt": 22
+      }
+    },
+    {
+      "seed": 220,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 6,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "CHARGE A",
+        "keptBand": 119084,
+        "restoredBand": 11,
+        "restoredExtinctAt": 33
+      }
+    },
+    {
+      "seed": 240,
+      "candidates": 3,
+      "forksPassed": 3,
+      "best": {
+        "tick": 2,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JGT 12, 8",
+        "keptBand": 60456,
+        "restoredBand": 8,
+        "restoredExtinctAt": 22
+      }
+    },
+    {
+      "seed": 242,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 9,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "WAIT",
+        "keptBand": 120859,
+        "restoredBand": 11,
+        "restoredExtinctAt": 28
+      }
+    },
+    {
+      "seed": 243,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 7,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LOAD B, 9",
+        "keptBand": 95953,
+        "restoredBand": 12,
+        "restoredExtinctAt": 34
+      }
+    },
+    {
+      "seed": 252,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 16,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JEQ 11, 10",
+        "keptBand": 65954,
+        "restoredBand": 4,
+        "restoredExtinctAt": 15
+      }
+    },
+    {
+      "seed": 255,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 9,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "NOP",
+        "keptBand": 112223,
+        "restoredBand": 11,
+        "restoredExtinctAt": 27
+      }
+    },
+    {
+      "seed": 261,
+      "candidates": 2,
+      "forksPassed": 2,
+      "best": {
+        "tick": 3,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JEQ 10, 14",
+        "keptBand": 69081,
+        "restoredBand": 18,
+        "restoredExtinctAt": 26
+      }
+    },
+    {
+      "seed": 275,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 4,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JGT 2, 15",
+        "keptBand": 120315,
+        "restoredBand": 12,
+        "restoredExtinctAt": 30
+      }
+    },
+    {
+      "seed": 284,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 18,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LIGHT B",
+        "keptBand": 111883,
+        "restoredBand": 7,
+        "restoredExtinctAt": 20
+      }
+    },
+    {
+      "seed": 285,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 2,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LOAD A, 0",
+        "keptBand": 104736,
+        "restoredBand": 7,
+        "restoredExtinctAt": 21
+      }
+    },
+    {
+      "seed": 297,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 3,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "SUB A, B",
+        "keptBand": 106772,
+        "restoredBand": 11,
+        "restoredExtinctAt": 28
+      }
+    },
+    {
+      "seed": 321,
+      "candidates": 2,
+      "forksPassed": 2,
+      "best": {
+        "tick": 12,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JEQ 5, 6",
+        "keptBand": 79125,
+        "restoredBand": 11,
+        "restoredExtinctAt": 26
+      }
+    },
+    {
+      "seed": 326,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 2,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LIGHT A",
+        "keptBand": 114826,
+        "restoredBand": 8,
+        "restoredExtinctAt": 24
+      }
+    },
+    {
+      "seed": 336,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 7,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LIGHT A",
+        "keptBand": 113268,
+        "restoredBand": 12,
+        "restoredExtinctAt": 30
+      }
+    },
+    {
+      "seed": 342,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 22,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "WAIT",
+        "keptBand": 103929,
+        "restoredBand": 7,
+        "restoredExtinctAt": 18
+      }
+    },
+    {
+      "seed": 350,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 2,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "JEQ 5, 14",
+        "keptBand": 121924,
+        "restoredBand": 11,
+        "restoredExtinctAt": 27
+      }
+    },
+    {
+      "seed": 356,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 10,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LOAD A, 11",
+        "keptBand": 117305,
+        "restoredBand": 12,
+        "restoredExtinctAt": 29
+      }
+    },
+    {
+      "seed": 364,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 13,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "TURN 0",
+        "keptBand": 121742,
+        "restoredBand": 11,
+        "restoredExtinctAt": 27
+      }
+    },
+    {
+      "seed": 367,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 12,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LIGHT A",
+        "keptBand": 122341,
+        "restoredBand": 11,
+        "restoredExtinctAt": 28
+      }
+    },
+    {
+      "seed": 381,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 22,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "NOP",
+        "keptBand": 96026,
+        "restoredBand": 6,
+        "restoredExtinctAt": 16
+      }
+    },
+    {
+      "seed": 386,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 18,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "LIGHT B",
+        "keptBand": 104924,
+        "restoredBand": 7,
+        "restoredExtinctAt": 18
+      }
+    },
+    {
+      "seed": 393,
+      "candidates": 1,
+      "forksPassed": 1,
+      "best": {
+        "tick": 21,
+        "slot": 1,
+        "fromText": "TURN 3",
+        "toText": "ADD A, B",
+        "keptBand": 600,
+        "restoredBand": 1,
+        "restoredExtinctAt": 10
+      }
+    }
+  ]
+}

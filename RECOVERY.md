@@ -11,6 +11,8 @@ If something is off, these are the things that actually matter. Keep it short.
   2. `npm run freeze` → `evidence/validation.json` (featured fork, controls, fresh schedules F0–F6, fresh seeds 101–200)
   3. `npm run exhibit` → `src/data/exhibit.json` (bundled snapshot + record used by the app)
   4. `npm test && npm run build && npm run verify`
+  - Optional: `npm run survey` regenerates `evidence/survey.json` (seeds 201–400, ~3 s); `npm run verify`
+    only checks that file's internal consistency, not the re-run, so regenerate it if you change the core.
 - **Never hand-edit** `src/data/exhibit.json` or pass/fail flags in evidence JSON. Regenerate; the
   scripts are deterministic.
 

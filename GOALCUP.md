@@ -103,7 +103,7 @@ never into the record).
 Other useful checks:
 
 ```bash
-npm test               # 18 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, recipe validation, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
+npm test               # 22 unit tests (Vitest): determinism, charge conservation, bounded execution, ISA canonicalisation, mutation-kernel invariants, recipe validation, hash parsing/clamping, light, extinction/restart, copy cost, fork/diff, checkpoints, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> npm ci -> npm test -> byte-identical evidence rebuild -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -385,6 +385,7 @@ src/sim/                 shared headless core (pure TS, integer deterministic)
 src/worker/sim.worker.ts Web Worker: exhibit replay recording, in-browser verify, live worlds
 src/ui/main.ts           app state, playback, undo split, inspector, live controls, evidence drawer, hash routing
 src/ui/render.ts         Canvas renderer (night atlas, light band, trails, shape symbology, hit test)
+src/ui/recipe.ts         pure share-hash parsing/clamping/formatting (replay + live)
 src/styles.css           dark museum styling, responsive, reduced-motion support
 src/data/exhibit.json    generated exhibit record (snapshot, recipe, outcome, verification, search summary)
 scripts/search.ts        field search + pre-registered rule + fork tests -> evidence/search.json
@@ -395,6 +396,7 @@ scripts/survey.ts        optional extended survey (seeds 201–400) -> evidence/
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> byte-identical evidence rebuild -> build -> verify
 .github/workflows/ci.yml  GitHub Actions: npm ci -> test -> build -> verify on push/PR
 tests/sim.test.ts        18 deterministic unit/evidence tests
+tests/recipe.test.ts     4 hash parsing/clamping/round-trip tests
 evidence/*.json          raw search, validation & survey records
 docs/screenshots/        rendered UI captures used for QA (refreshed from the final build):
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
@@ -417,7 +419,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   <https://github.com/shitialo/prometheus/releases/tag/v1.0.0> and **v1.0.1** (responsive, a11y
   and robustness polish) at <https://github.com/shitialo/prometheus/releases/tag/v1.0.1>.
 - Fresh clone from GitHub (commit `437bbed`) re-checked on a clean machine path: `npm ci` (44
-  packages), `npm test` 18/18, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
+  packages), `npm test` 22/22, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
   `npm run verify:clean` exit 0 — the public repo alone is sufficient to reproduce everything.
 - Secret hygiene re-audited: no `.env`/credential/key paths in the full git history, and
   `git grep` across tracked files finds no token/private-key/password patterns or email
@@ -425,7 +427,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Dev-server smoke (`npm run dev`, Vite 8 module worker): load-to-ready 441 ms (worker 120 ms),
   in-browser verify 5/0, only same-origin resources, zero console errors. `npm audit` (prod and
   dev) reports **0 vulnerabilities**; `.nvmrc` pins Node 22.
-- Final gates: `npm ci`, `npm test` (18 tests), `npm run build`, `npm run verify` (all checks
+- Final gates: `npm ci`, `npm test` (22 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout, evidence byte-identical rebuild). Browser QA at 1440×1000, 1366×768,
   1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above
   the fold at every size** (a short-viewport media query compacts the hero at ≤840 px height and

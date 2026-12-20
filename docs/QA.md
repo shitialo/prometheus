@@ -8,7 +8,7 @@ http://127.0.0.1:4173) in Chromium. Automated checks (`npm test`, `npm run verif
 
 ```bash
 npm ci
-npm test            # 18/18
+npm test            # 22/22
 npm run build
 npm run verify      # ALL CHECKS PASSED
 npm run verify:clean  # exit 0, evidence rebuild byte-identical

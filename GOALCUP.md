@@ -54,9 +54,9 @@ npm run build          # tsc --noEmit && vite build -> dist/
 npm run preview        # http://127.0.0.1:4173
 ```
 
-The built `dist/` is a self-contained static site (HTML + JS + CSS + worker chunk, ~200 KB
-uncompressed / ~40 KB gzip: 145 kB app JS, 13 kB worker, 21 kB CSS, 18 kB HTML). Open it from any
-static file server; no backend.
+The built `dist/` is a self-contained static site (HTML + JS + CSS + worker chunk, ~225 KB
+uncompressed / ~45 KB gzip: 171 kB app JS, 13 kB worker, 22 kB CSS, 19 kB HTML). Open it from any
+static file server; no backend; zero external requests at runtime.
 
 ---
 
@@ -78,7 +78,8 @@ npm ci && npm run verify
    child's birth edit (`slot 1: TURN 3 → WAIT`) and that the child differs from the founder in
    exactly that one slot.
 4. **Fork & determinism** — run kept and restored branches twice each; final hashes and trace
-   hashes agree; the two fork starts differ in exactly one instruction slot and no other state.
+   hashes agree; the two fork starts differ in exactly one instruction slot and no other state;
+   sparse checkpoint state hashes at offsets 75/150/300/450/600 reproduce on both branches.
 5. **Measured outcome** — kept family alive at 600, ≥ 3× restored band-ticks, restored extinct by
    +150, metrics and trace hashes equal to the record.
 6. **Controls** — unchanged-copy control, sufficiency control (kept, mutation disabled), seed-1
@@ -94,7 +95,7 @@ npm ci && npm run verify
 Other useful checks:
 
 ```bash
-npm test               # 14 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
+npm test               # 15 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
 npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
 npm run search         # re-run field search, rewrite evidence/search.json
 npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
@@ -220,6 +221,9 @@ replication seeds that produced candidates; 16 candidates total.)
   `12fa9f5d`; snapshot replay hash `7a6d3e91b553c639` reproduced on every run.
 - Identical-branch test: two kept runs and two restored runs agree bit-for-bit; a fork where both
   branches are kept is identical (see `npm test` / `npm run verify`).
+- Sparse checkpoints (state hashes at offsets 75, 150, 300, 450, 600) are recorded for both
+  branches in `validation.json` / `exhibit.json` and reproduced by `npm run verify`; the offset-600
+  hashes equal the branch final hashes.
 - Unchanged-copy control (restore `TURN 3`, mutation disabled): 12 light-ticks, extinct at +30,
   whole world empty — restoring the one instruction alone removes the trick.
 - **Sufficiency control** (keep `WAIT`, disable all further mutation): 131,255 band-ticks, 480
@@ -268,8 +272,11 @@ spawn tile) is integer-only and part of the snapshot state.
 Rendering: Canvas 2D + Web Worker. The worker records both branches (frames, ancestry metadata,
 trace, metrics) and streams live worlds; the main thread draws light band, graticule, batched
 trails (6 alpha buckets, 30-tick fade), shape+colour symbology (amber filled dot = kept family,
-cyan hollow square = family with change undone, blue dust = other machines) and handles the
-timeline, inspector, and evidence drawer.
+cyan hollow square = family with change undone, blue dust = other machines), the family-alive
+divergence chart, and handles the timeline, inspector, and evidence drawer. Live worlds keep only
+the last 120 frames (enough for the 30-tick trails) and prune ancestry metadata beyond 25k ids,
+so a live session cannot grow memory without bound; window resizes redraw paused canvases and the
+chart immediately.
 
 ---
 
@@ -366,7 +373,7 @@ scripts/freeze-validate.ts  fork challenge, controls, fresh schedules, fresh see
 scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
 scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
-tests/sim.test.ts        14 deterministic unit/evidence tests
+tests/sim.test.ts        15 deterministic unit/evidence tests
 evidence/*.json          raw search & validation records
 docs/screenshots/        rendered UI captures used for QA:
                          01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
@@ -380,7 +387,10 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ## 9. Closing status
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
-- Final gates: `npm ci`, `npm test` (14 tests), `npm run build`, `npm run verify` (all checks
-  passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000 and 390×844
-  with no console errors, no horizontal overflow, worker replay ≈ 110–140 ms, split-view redraw
+- Final gates: `npm ci`, `npm test` (15 tests), `npm run build`, `npm run verify` (all checks
+  passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000, 1280×800,
+  1024×768 and 390×844 with no console errors, no horizontal overflow, **Undo above the fold at
+  every size**, a DOM audit finding zero unnamed buttons/inputs, duplicate ids or unlabeled
+  canvases, zero external resource requests, shared-recipe reload and invalid-recipe fallback
+  both working, live history bounded at 120 frames, worker replay ≈ 110–145 ms, split-view redraw
   ≈ 5 ms at the population cap (after warm-up).

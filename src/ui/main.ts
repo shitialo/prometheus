@@ -56,6 +56,7 @@ interface ExhibitData {
   verification: {
     snapshot: Record<string, unknown>;
     determinism: Record<string, unknown>;
+    checkpoints?: { offsets: number[]; kept: Array<{ offset: number; hash: string }>; restored: Array<{ offset: number; hash: string }> };
     mutationSensitivity: Array<{
       perMille: number;
       ratePct: number;
@@ -93,6 +94,8 @@ const EX = exhibit as unknown as ExhibitData;
 const SEARCH = searchData as unknown as typeof searchData & { search: typeof searchData.search & Record<string, any> };
 const VALID = validationData as unknown as Record<string, any>;
 const BASE_TPS = 20;
+const LIVE_MAX_FRAMES = 120;
+const LIVE_META_KEEP = 25000;
 
 interface ExhibitState {
   recipe: Recipe;
@@ -221,6 +224,7 @@ let liveTickFloat = 0;
 let livePlaying = false;
 let liveDirty = false;
 let liveSpeedMult = 1;
+let liveMaxSeenId = 0;
 const liveCfg: LiveCfg = { seed: 1, mut: 120, radius: 15, front: 1 };
 
 const perf = { workerMs: 0, drawAvg: 0, drawMax: 0, draws: 0, drawTotal: 0 };
@@ -810,6 +814,7 @@ function startLive() {
 
   liveFrames = [];
   liveMeta = {};
+  liveMaxSeenId = 0;
   liveCurrent = null;
   liveTickFloat = 0;
   livePlaying = true;
@@ -848,7 +853,16 @@ function startLive() {
 function onLiveFrame(lf: LiveFrame) {
   if (mode !== 'live' || !liveRenderer) return;
   liveCurrent = lf;
-  for (const m of lf.metaAdded) liveMeta[String(m.id)] = m;
+  for (const m of lf.metaAdded) {
+    liveMeta[String(m.id)] = m;
+    if (m.id > liveMaxSeenId) liveMaxSeenId = m.id;
+  }
+  // Bound live memory: keep the last 120 ticks (enough for 30-tick trails) and
+  // prune ancestry metadata for ids far behind the newest birth.
+  if (lf.metaAdded.length > 0 && liveMaxSeenId > LIVE_META_KEEP + 5000 && lf.tick % 200 === 0) {
+    const floorId = liveMaxSeenId - LIVE_META_KEEP;
+    for (const k of Object.keys(liveMeta)) if (Number(k) < floorId) delete liveMeta[k];
+  }
   liveRenderer.setSchedule(lf.schedule);
   liveRenderer.setMeta(liveMeta);
   const frame: Frame = {
@@ -863,6 +877,11 @@ function onLiveFrame(lf: LiveFrame) {
   };
   liveFrames.push(frame);
   liveRenderer.appendFrame(frame);
+  if (liveFrames.length > LIVE_MAX_FRAMES) {
+    liveFrames.shift();
+    liveRenderer.dropFirstFrame();
+    liveTickFloat = Math.max(0, liveTickFloat - 1);
+  }
   q('#live-tick').textContent = fmt(lf.tick);
   q('#live-stats').textContent = `pop ${fmt(lf.n)} · in light ${fmt(lf.inBand)}`;
   q('#live-hud').textContent = `births ${fmt(lf.births)} · deaths ${fmt(lf.deaths)} · mutations ${fmt(lf.mutations)} · max pop ${fmt(lf.maxPop)}`;
@@ -1087,6 +1106,7 @@ function renderDrawer() {
         <li><strong>Unchanged-copy control</strong> (restore the instruction, disable further mutation): band-ticks ${fmt(EX.outcome.unchangedCopy.lineageBandTicks)}, alive at end ${fmt(EX.outcome.unchangedCopy.lineageAliveEnd)}, extinct at +${EX.outcome.unchangedCopy.lineageExtinctAt}. Restoring the instruction alone removes the trick.</li>
         <li><strong>Sufficiency control</strong> (keep the birth edit, disable all further mutation): band-ticks ${fmt(EX.outcome.keptUnmutated?.lineageBandTicks ?? 0)}, alive at end ${fmt(EX.outcome.keptUnmutated?.lineageAliveEnd ?? 0)}, ${fmt(EX.outcome.keptUnmutated?.lineageBirths ?? 0)} births. The single birth edit alone suffices; the 476 later mutations in the normal kept branch are not needed for the trick.</li>
         <li><strong>Identical branches agree:</strong> kept branch run twice → same final hash <code>${EX.outcome.kept.finalHash}</code> and trace hash <code>${EX.outcome.keptTraceHash}</code>; undone branch run twice → same final hash <code>${EX.outcome.restored.finalHash}</code>. Re-running the field search reproduces seed 1, tick 9, child #${pad4(r.childId)}, and all five passing candidates.</li>
+        <li><strong>Sparse checkpoints:</strong> state hashes at offsets ${(v.checkpoints?.offsets ?? []).join(', ')} reproduce along both branches (e.g. kept offset ${v.checkpoints?.offsets?.[0]}: <code>${v.checkpoints?.kept?.[0]?.hash ?? ''}</code>; undone offset ${v.checkpoints?.offsets?.[v.checkpoints.offsets.length - 1]}: <code>${v.checkpoints?.restored?.[v.checkpoints.restored.length - 1]?.hash ?? ''}</code>).</li>
       </ul>
     </section>
 
@@ -1312,6 +1332,21 @@ function wireEvents() {
   // drawer
   q('#close-evidence').addEventListener('click', closeDrawer);
   q('#drawer-backdrop').addEventListener('click', closeDrawer);
+
+  // window resize: redraw even while paused so the canvas backing store tracks CSS size
+  window.addEventListener('resize', () => {
+    dirty = true;
+    liveDirty = true;
+    if (mode === 'exhibit' && ex && !playing) {
+      drawExhibit();
+      dirty = false;
+    }
+    if (mode === 'live' && liveRenderer && liveFrames.length > 0 && !livePlaying) {
+      liveTickFloat = liveFrames.length - 1;
+      drawLive();
+      liveDirty = false;
+    }
+  });
 
   // keyboard
   window.addEventListener('keydown', (ev) => {
@@ -1591,6 +1626,7 @@ async function boot() {
           mutations: liveCurrent.mutations,
           extinct: liveCurrent.extinct,
           metaCount: Object.keys(liveMeta).length,
+          frames: liveFrames.length,
         }
       : null;
   },

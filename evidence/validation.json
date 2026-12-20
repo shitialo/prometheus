@@ -267,6 +267,79 @@
       "restoredFinalHash": "d1f1065a600ed5e4"
     }
   ],
+  "checkpoints": {
+    "offsets": [
+      75,
+      150,
+      300,
+      450,
+      600
+    ],
+    "kept": [
+      {
+        "offset": 75,
+        "hash": "f52d6b61079c17f7",
+        "population": 97,
+        "lineageAlive": 97
+      },
+      {
+        "offset": 150,
+        "hash": "67140ca8ff1fca86",
+        "population": 359,
+        "lineageAlive": 359
+      },
+      {
+        "offset": 300,
+        "hash": "833a7e844925cd1e",
+        "population": 480,
+        "lineageAlive": 480
+      },
+      {
+        "offset": 450,
+        "hash": "9b76e26bafb84cb3",
+        "population": 480,
+        "lineageAlive": 480
+      },
+      {
+        "offset": 600,
+        "hash": "9811475b3a1bd737",
+        "population": 479,
+        "lineageAlive": 479
+      }
+    ],
+    "restored": [
+      {
+        "offset": 75,
+        "hash": "f7e02d60d5b1b856",
+        "population": 0,
+        "lineageAlive": 0
+      },
+      {
+        "offset": 150,
+        "hash": "e4339c6548587369",
+        "population": 0,
+        "lineageAlive": 0
+      },
+      {
+        "offset": 300,
+        "hash": "30c8f21405514326",
+        "population": 0,
+        "lineageAlive": 0
+      },
+      {
+        "offset": 450,
+        "hash": "47d075c88bd3144c",
+        "population": 0,
+        "lineageAlive": 0
+      },
+      {
+        "offset": 600,
+        "hash": "6da37bd548cbe409",
+        "population": 0,
+        "lineageAlive": 0
+      }
+    ]
+  },
   "freshSchedules": [
     {
       "id": "F0",

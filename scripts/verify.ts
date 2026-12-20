@@ -12,7 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PARAMS, DEFAULT_SCHEDULE, WORLD_VERSION } from '../src/sim/config';
-import { captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
+import { branchCheckpoints, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
 import { disasm, PROGRAM_LEN } from '../src/sim/isa';
 import { stepWorld } from '../src/sim/sim';
 import { fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
@@ -134,6 +134,18 @@ function main() {
   check('kept family keeps the light', kept.lineageBandTicks >= 100000, `${kept.lineageBandTicks} band-ticks`);
   check('restored family loses the light and goes extinct', restored.lineageExtinctAt !== null && restored.lineageExtinctAt <= 150 && restored.lineageAliveEnd === 0, `extinct at +${restored.lineageExtinctAt}`);
   check('kept band-ticks >= 3x restored', kept.lineageBandTicks >= 3 * Math.max(1, restored.lineageBandTicks), `${kept.lineageBandTicks} vs ${restored.lineageBandTicks}`);
+
+  const cpOffsets = exhibit.verification.checkpoints.offsets as number[];
+  const cpKept = branchCheckpoints(snap, recipe.childId, recipe.window, false, cpOffsets);
+  const cpRestored = branchCheckpoints(snap, recipe.childId, recipe.window, true, cpOffsets);
+  check(
+    'sparse checkpoint hashes match for both branches',
+    JSON.stringify(cpKept) === JSON.stringify(exhibit.verification.checkpoints.kept) &&
+      JSON.stringify(cpRestored) === JSON.stringify(exhibit.verification.checkpoints.restored) &&
+      cpKept[cpKept.length - 1].hash === kept.finalHash &&
+      cpRestored[cpRestored.length - 1].hash === restored.finalHash,
+    `offsets ${cpOffsets.join(', ')}`,
+  );
 
   console.log('\n[6] Controls');
   const snapNoMut = fromSnapshot(snap);

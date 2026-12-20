@@ -93,6 +93,7 @@ function main() {
       snapshot: validation.snapshot,
       determinism: validation.determinism,
       mutationSensitivity: validation.mutationSensitivity,
+      checkpoints: validation.checkpoints,
       freshSchedules: validation.freshSchedules,
       freshSchedulesSummary: validation.freshSchedulesSummary,
       freshSeeds: {

@@ -98,6 +98,12 @@ export class WorldRenderer {
     this.frameIndex.push(map);
   }
 
+  /** Drop the oldest frame (bounded live history). */
+  dropFirstFrame() {
+    this.frames.shift();
+    this.frameIndex.shift();
+  }
+
   clear() {
     this.frames = [];
     this.frameIndex = [];

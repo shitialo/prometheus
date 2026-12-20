@@ -153,6 +153,47 @@ export function hashTrace(trace: TracePoint[]): string {
   return h.toString(16).padStart(8, '0');
 }
 
+export interface Checkpoint {
+  offset: number;
+  hash: string;
+  population: number;
+  lineageAlive: number;
+}
+
+/** Sparse state checkpoints along one branch (offsets in 1..window). */
+export function branchCheckpoints(
+  snap: Snapshot,
+  childId: number,
+  window: number,
+  restore: boolean,
+  offsets: number[],
+): Checkpoint[] {
+  const state: WorldState = fromSnapshot(snap);
+  const child = state.machines.find((m) => m.id === childId);
+  if (!child) throw new Error(`fork child #${childId} not alive at tick ${snap.tick}`);
+  if (restore) {
+    if (child.editSlot < 0) throw new Error(`fork child #${childId} has no birth edit to restore`);
+    child.prog[child.editSlot] = child.editFrom;
+  }
+  const tagged = new Set<number>([childId]);
+  const onBirth = (parent: Machine, kid: Machine) => {
+    if (tagged.has(parent.id)) tagged.add(kid.id);
+  };
+  const wanted = [...offsets].filter((o) => o > 0 && o <= window).sort((a, b) => a - b);
+  const out: Checkpoint[] = [];
+  let next = 0;
+  for (let k = 1; k <= window && next < wanted.length; k++) {
+    stepWorld(state, onBirth);
+    if (k === wanted[next]) {
+      let alive = 0;
+      for (const m of state.machines) if (tagged.has(m.id)) alive++;
+      out.push({ offset: k, hash: stateHash(state), population: state.machines.length, lineageAlive: alive });
+      next++;
+    }
+  }
+  return out;
+}
+
 export interface ForkComparison {
   snapshotHash: string;
   kept: BranchResult;

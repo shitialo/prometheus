@@ -16,7 +16,7 @@ import {
   WORLD_VERSION,
   type LightSchedule,
 } from '../src/sim/config';
-import { alignedSchedule, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
+import { alignedSchedule, branchCheckpoints, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
 import { PROGRAM_LEN } from '../src/sim/isa';
 import { stepWorld } from '../src/sim/sim';
 import { fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
@@ -135,6 +135,14 @@ function main() {
       restoredFinalHash: r.finalHash,
     };
   });
+
+  // 3d. Sparse checkpoints along both branches (recorded state hashes).
+  const checkpointOffsets = [75, 150, 300, 450, 600];
+  const checkpoints = {
+    offsets: checkpointOffsets,
+    kept: branchCheckpoints(snap, sel.childId, FORK_WINDOW, false, checkpointOffsets),
+    restored: branchCheckpoints(snap, sel.childId, FORK_WINDOW, true, checkpointOffsets),
+  };
 
   // 4. Founder-only control at the same seed (whole world, mutation disabled).
   const founderWorld = createWorld({ seed: sel.seed, params: { mutationPerMille: 0 } });
@@ -278,6 +286,7 @@ function main() {
       births: founderWorld.ledger.births,
     },
     mutationSensitivity,
+    checkpoints,
     freshSchedules,
     freshSchedulesSummary: {
       total: freshSchedules.length,

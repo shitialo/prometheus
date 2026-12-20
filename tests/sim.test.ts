@@ -8,7 +8,7 @@ import {
   W,
   WORLD_VERSION,
 } from '../src/sim/config';
-import { captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
+import { branchCheckpoints, captureForkSnapshot, runBranch, runFork } from '../src/sim/fork';
 import { enc, explain, OP, PROGRAM_LEN, programToHex } from '../src/sim/isa';
 import { stepWorld, totalCharge } from '../src/sim/sim';
 import { cloneState, fromSnapshot, stateHash, toSnapshot } from '../src/sim/snapshot';
@@ -288,6 +288,19 @@ describe('featured fork and evidence', () => {
     expect(r1.metrics.finalHash).toBe(r2.metrics.finalHash);
     expect(r1.metrics.traceHash).toBe(r2.metrics.traceHash);
     expect(r1.metrics.finalHash).not.toBe(a1.metrics.finalHash);
+  });
+
+  it('records sparse checkpoint hashes that agree with the full branch hashes', () => {
+    const snap = captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+    const offsets = [75, 150, 300, 450, 600];
+    for (const restore of [false, true]) {
+      const cp = branchCheckpoints(snap, recipe.childId, recipe.window, restore, offsets);
+      const full = runBranch(snap, recipe.childId, recipe.window, restore).metrics;
+      expect(cp.map((c) => c.offset)).toEqual(offsets);
+      expect(cp[cp.length - 1].hash).toBe(full.finalHash);
+      const stored = restore ? (exhibit as any).verification.checkpoints.restored : (exhibit as any).verification.checkpoints.kept;
+      expect(cp).toEqual(stored);
+    }
   });
 
   it('re-checks every fresh light schedule and records the honest failures', () => {

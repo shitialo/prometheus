@@ -57,6 +57,20 @@ If something is off, these are the things that actually matter. Keep it short.
 - `runFork` window is 600; the UI timeline is offset `0..600` from fork tick 9 (absolute tick =
   9 + offset).
 
+
+## Live memory & resize
+
+- Live frame history is bounded in `src/ui/main.ts` (`LIVE_MAX_FRAMES = 120`; `liveFrames.shift()`
+  + `liveRenderer.dropFirstFrame()`, with `liveTickFloat` decremented) so trails stay 30 ticks
+  while memory stays flat. Keep the cap comfortably above the 30-tick trail length; if you add a
+  live scrubber, you will need a larger cap or a ring buffer with offsets.
+- Live ancestry metadata (`liveMeta`) is pruned every 200 ticks for ids more than 25,000 behind the
+  newest birth (`LIVE_META_KEEP`); very old ancestry chains may end at a missing parent in
+  long-running live sessions (the inspector prints the parent id as plain text).
+- A window `resize` listener forces a synchronous redraw when paused (exhibit + chart + live);
+  if you add new canvases, include them in that path or they stay at the old backing size until
+  the next interaction.
+
 ## Rollback
 
 Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change

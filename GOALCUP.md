@@ -474,3 +474,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   **Random** changed seed 2→984236; front-speed 2 button updates the HUD and the world collapses
   (pop 2 at tick 44); **Copy live recipe link** fallback toast shows
   `…/#live=seed=984236;mut=120;radius=15;speed=2`. Zero console errors.
+- Live canvas hit-testing verified with real pixel coordinates: hovering a live machine dot sets
+  `cursor: pointer`; a pointer click opens `INSPECTING · LIVE WORLD — Machine #0368 · carries a
+  mutation in its ancestry · born tick 28 · parent #0332` with the chain `#0368 ← #0332 ← #0294
+  ← …`; no “back to first copy” button in live mode (as intended). Zero errors.

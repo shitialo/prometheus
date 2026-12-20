@@ -834,7 +834,7 @@ function startLive() {
     });
   }
   const seedEl = q<HTMLInputElement>('#live-seed');
-  liveCfg.seed = Math.max(1, Math.floor(Number(seedEl.value) || 1));
+  liveCfg.seed = Math.min(0x7fffffff, Math.max(1, Math.floor(Number(seedEl.value) || 1)));
   seedEl.value = String(liveCfg.seed);
   liveCfg.mut = Math.round(Number(q<HTMLInputElement>('#live-mut').value) * 10);
   liveCfg.radius = Math.round(Number(q<HTMLInputElement>('#live-radius').value));
@@ -1281,10 +1281,11 @@ function parseLiveHash(hash: string): Partial<LiveCfg> | null {
     if (i > 0) map[p.slice(0, i)] = p.slice(i + 1);
   }
   const out: Partial<LiveCfg> = {};
-  if (map.seed) out.seed = Math.max(1, Math.floor(Number(map.seed)));
-  if (map.mut) out.mut = Math.max(0, Math.min(1000, Math.round(Number(map.mut))));
-  if (map.radius) out.radius = Math.max(3, Math.min(30, Math.round(Number(map.radius))));
-  if (map.speed) out.front = Number(map.speed) === 2 ? 2 : 1;
+  const num = (k: string): number => Number(map[k]);
+  if (map.seed && Number.isFinite(num('seed'))) out.seed = Math.min(0x7fffffff, Math.max(1, Math.floor(num('seed'))));
+  if (map.mut && Number.isFinite(num('mut'))) out.mut = Math.max(0, Math.min(1000, Math.round(num('mut'))));
+  if (map.radius && Number.isFinite(num('radius'))) out.radius = Math.max(7, Math.min(21, Math.round(num('radius'))));
+  if (map.speed && Number.isFinite(num('speed'))) out.front = num('speed') === 2 ? 2 : 1;
   return out;
 }
 

@@ -438,3 +438,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   split/clamp at tick 10 fine); `window=2000` loads in ≈620 ms (worker 333 ms) and split redraw at
   tick 1500 takes ≈11 ms avg — no errors. This test caught and fixed the stage clock total staying
   `/ 600` for custom windows; it now follows the recipe window.
+- Keyboard path verified with real key events: Space pauses/resumes, ArrowRight/ArrowLeft step
+  ±1 tick, U toggles the undo split and back. Malformed hashes fall back deterministically
+  (broken `#replay=` segments load the bundled recipe; non-numeric live params are ignored so the
+  defaults apply; live params clamp to seed ≤ 2³¹−1, mutation ≤ slider max 30%, radius 7–21,
+  speed 1 or 2). Zero console errors.

@@ -420,8 +420,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 - Final gates: `npm ci`, `npm test` (17 tests), `npm run build`, `npm run verify` (all checks
   passed), `npm run verify:clean` (fresh archive checkout, evidence byte-identical rebuild). Browser QA at 1440×1000, 1366×768,
   1280×800, 1024×768 and 390×844 with no console errors and no horizontal overflow, **Undo above
-  the fold at every size** (a short-viewport media query compacts the hero at ≤840 px height: at
-  1366×768 the Undo control sits at y 338–393 and 302 px of canvas is visible above the fold).
+  the fold at every size** (a short-viewport media query compacts the hero at ≤840 px height and
+  ≥561 px width: at 1366×768 Undo is y 338–393 with 302 px of canvas visible; at 800×600 Undo is
+  y 323–377 with 96 px of canvas visible, up from 5 px; 768×1024 keeps the full hero).
   A DOM audit found zero unnamed buttons/inputs, duplicate ids or unlabeled canvases; an
   axe-core audit reported **0 violations** across the exhibit, split+inspector, evidence drawer
   and live world; WCAG contrast computed for the palette (faint text 5.6:1 on bg / 5.2:1 on

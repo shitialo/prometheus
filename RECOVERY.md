@@ -94,10 +94,13 @@ If something is off, these are the things that actually matter. Keep it short.
 
 ## Layout breakpoint
 
-- `@media (min-width: 900px) and (max-height: 840px)` compacts the hero/topbar for laptop
-  viewports (1366×768 etc.) so the Undo control stays high and a third of the canvas is visible
-  above the fold. If you add hero content, re-check `08-laptop-1366x768.png` and the box rects
-  in the QA table (Undo bottom must stay under ~420 px at 1366×768).
+- `@media (min-width: 561px) and (max-height: 840px)` compacts the hero/topbar for laptop and
+  small-window viewports (1366×768, 800×600, 720×540) so the Undo control stays high and some
+  canvas is visible above the fold (1366×768: Undo y 338–393, 302 px canvas; 800×600: y 323–377,
+  96 px; 720×540: y 343–397, 16 px). Widths 561–899 were previously a gap between this and the
+  phone query; keep the 561 boundary in sync with `@media (max-width: 560px)`. If you add hero
+  content, re-check `08-laptop-1366x768.png` and the box rects (Undo bottom must stay under
+  ~420 px at 1366×768/800×600).
 - `@media (max-width: 560px)` compacts the phone hero (topbar 8 px padding, 34 px title, 13 px
   deck, 17 px undo). Measured Undo rects: 375×667 y 447–494, 390×844 y 447–494, 320×568
   y 516–564 — all above the fold, no horizontal overflow. Re-check if you add hero text.

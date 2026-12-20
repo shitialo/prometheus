@@ -426,7 +426,8 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   y 323–377 with 96 px of canvas visible, up from 5 px; 768×1024 keeps the full hero).
   A DOM audit found zero unnamed buttons/inputs, duplicate ids or unlabeled canvases; an
   axe-core audit reported **0 violations** across the exhibit, split+inspector, evidence drawer
-  and live world; WCAG contrast computed for the palette (faint text 5.6:1 on bg / 5.2:1 on
+  and live world, and was re-run after the responsive changes: still 0 on desktop, mobile
+  390×844 (exhibit + split) and landscape 667×375; WCAG contrast computed for the palette (faint text 5.6:1 on bg / 5.2:1 on
   panel); there are zero external resource requests; sub-path hosting was verified under
   `/sub/`; shared-recipe reload and invalid-recipe fallback both work; live history is bounded at
   120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on

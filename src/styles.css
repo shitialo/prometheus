@@ -1861,3 +1861,14 @@ select:focus-visible {
     font-size: 9px;
   }
 }
+
+.noscript-banner {
+  padding: 14px 22px;
+  background: #33240f;
+  color: #ffe1ad;
+  border-bottom: 1px solid rgba(255, 196, 110, 0.35);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}

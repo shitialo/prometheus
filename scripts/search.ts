@@ -67,6 +67,8 @@ interface SeedResult {
   maxPop: number;
   endPop: number;
   lineageEvents: number;
+  eventsNoBand: number;
+  eventsNoOffspring: number;
   candidates: LineageStat[];
 }
 
@@ -132,7 +134,8 @@ function runSeed(seed: number): SeedResult {
     if (state.machines.length === 0) break;
   }
 
-  const candidates = [...stats.values()].filter(
+  const allStats = [...stats.values()];
+  const candidates = allStats.filter(
     (s) =>
       s.founderParent &&
       s.lastAlive - s.tick >= SELECTION_RULE.minSpanTicks &&
@@ -150,6 +153,8 @@ function runSeed(seed: number): SeedResult {
     maxPop,
     endPop: state.machines.length,
     lineageEvents: stats.size,
+    eventsNoBand: allStats.filter((s) => s.bandTicks === 0).length,
+    eventsNoOffspring: allStats.filter((s) => s.births === 0).length,
     candidates,
   };
 }
@@ -253,12 +258,6 @@ export function runSearch() {
 
   const selected = passing[0] ?? null;
 
-  const neutralMutations = results.reduce((acc, r) => acc + (r.mutations - r.lineageEvents), 0);
-  const lineageEventsNeverInBand = results.reduce(
-    (acc, r) => acc + r.candidates.length * 0, // candidates filtered already; detailed misses below
-    0,
-  );
-  void lineageEventsNeverInBand;
 
   const out = {
     worldVersion: WORLD_VERSION,
@@ -287,7 +286,8 @@ export function runSearch() {
         forkPassed,
       },
       misses: {
-        neutralMutationsInUnreachedSlots: neutralMutations,
+        mutationEventsWithNoBandTime: results.reduce((a, r) => a + r.eventsNoBand, 0),
+        mutationEventsWithNoOffspring: results.reduce((a, r) => a + r.eventsNoOffspring, 0),
         worldsExtinctBefore450: results.filter((r) => r.extinctAt !== null).length,
         candidateEventsBelowRule: results.reduce((a, r) => a + (r.lineageEvents - r.candidates.length), 0),
         forkCandidatesFailed: tested.filter((e) => !(e.fork as { pass?: boolean } | undefined)?.pass).length,

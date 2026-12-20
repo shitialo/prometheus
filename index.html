@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050810" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d19'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23ffc46e'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffc46e' stroke-opacity='.4'/%3E%3C/svg%3E"
+    />
+    <title>PROMETHEUS — The Riders · Exhibit 001</title>
+    <meta
+      name="description"
+      content="A browser museum of things nobody programmed on purpose. Exhibit 001: a family of tiny programs keeps pace with a moving band of light after one instruction changes at birth."
+    />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" id="brand-home" aria-label="PROMETHEUS home">
+          <svg class="brand-glyph" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="2.1" fill="currentColor" />
+            <path d="M16 4v6M16 22v6M4 16h6M22 16h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65" />
+            <path d="M8.5 8.5l4 4M19.5 19.5l4 4M23.5 8.5l-4 4M12.5 19.5l-4 4" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".4" />
+            <circle cx="16" cy="16" r="10.2" stroke="currentColor" stroke-width="1" fill="none" opacity=".35" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">PROMETHEUS</span>
+            <span class="brand-sub">museum of things nobody programmed on purpose</span>
+          </span>
+        </a>
+        <nav class="topnav" aria-label="Primary">
+          <button class="nav-btn active" data-nav="exhibit" type="button">Exhibit 001</button>
+          <button class="nav-btn" data-nav="live" type="button">Live world</button>
+          <button class="nav-btn" data-nav="evidence" type="button">Evidence</button>
+        </nav>
+      </header>
+
+      <main id="exhibit-view">
+        <section class="hero">
+          <div class="kicker" id="hero-kicker">EXHIBIT 001 · RECORDED REPLAY · FROZEN WORLD v1 · SEED 1</div>
+          <h1 class="hero-title">The Riders</h1>
+          <p class="hero-headline">A copy forgot to turn, and the light carried it.</p>
+          <p class="hero-deck" id="hero-deck">
+            Every machine starts with the same three instructions: step, turn left, loop. At tick 9, one copy was born with a
+            single changed instruction — <code>TURN 3</code> became <code>WAIT</code>. It stopped turning. Its family has been
+            keeping pace with the moving light ever since.
+          </p>
+          <div class="hero-note" id="hero-note">
+            <span class="pill">recorded replay</span>
+            <span
+              >This is a real 600-tick replay from seed 1, not a live run. Press <strong>Undo the change</strong> to restore the
+              instruction and run both histories side by side.</span
+            >
+          </div>
+        </section>
+
+        <section class="stage-card" aria-label="Recorded world replay">
+          <div class="stage-top">
+            <div class="stage-meta" id="stage-meta">Fork at tick 9 · child #0294 · parent #0237 · window 600 ticks</div>
+            <div class="stage-clock"><span class="clock-label">FORK +</span><span id="tick-now">000</span><span class="clock-total">/ 600</span></div>
+          </div>
+
+          <div class="panes" id="panes">
+            <div class="pane" id="pane-a">
+              <div class="pane-head">
+                <div class="pane-label">
+                  <span class="glyph glyph-dot" aria-hidden="true"></span>
+                  <span>MUTATION KEPT</span>
+                  <span class="pane-sub" id="label-a-sub">TURN 3 → WAIT</span>
+                </div>
+                <div class="pane-stats" id="stats-a">—</div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas
+                  id="canvas-a"
+                  role="img"
+                  aria-label="Recorded world with the changed instruction kept: a family of amber dots riding a moving band of light."
+                ></canvas>
+                <div class="stage-loading" id="stage-loading">
+                  <span class="spinner" aria-hidden="true"></span> Recording 600 ticks in the worker…
+                </div>
+              </div>
+            </div>
+            <div class="pane" id="pane-b" hidden>
+              <div class="pane-head">
+                <div class="pane-label">
+                  <span class="glyph glyph-square" aria-hidden="true"></span>
+                  <span>CHANGE UNDONE</span>
+                  <span class="pane-sub" id="label-b-sub">TURN 3 restored</span>
+                </div>
+                <div class="pane-stats" id="stats-b">—</div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas
+                  id="canvas-b"
+                  role="img"
+                  aria-label="Recorded world with the changed instruction restored: the family circles while the light band moves on."
+                ></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="undo-row">
+            <button id="undo-btn" class="undo-btn" aria-pressed="false" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+              </svg>
+              <span id="undo-label">Undo the change</span>
+            </button>
+            <div class="undo-hint" id="undo-hint">
+              Restore the one instruction changed at birth and run both histories from the fork, side by side.
+            </div>
+          </div>
+
+          <div class="transport">
+            <div class="transport-group">
+              <button class="icon-btn" id="play-btn" aria-label="Pause" type="button"></button>
+              <button class="icon-btn" id="step-back" aria-label="Step back one tick" type="button">−1</button>
+              <button class="icon-btn" id="step-fwd" aria-label="Step forward one tick" type="button">+1</button>
+            </div>
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button class="seg-btn" data-speed="0.5" type="button">0.5×</button>
+              <button class="seg-btn active" data-speed="1" type="button">1×</button>
+              <button class="seg-btn" data-speed="2" type="button">2×</button>
+              <button class="seg-btn" data-speed="4" type="button">4×</button>
+            </div>
+            <input id="scrub" class="scrub" type="range" min="0" max="600" step="1" value="0" aria-label="Timeline" />
+            <label class="check">
+              <input type="checkbox" id="highlight-toggle" checked />
+              <span>dim other lineages</span>
+            </label>
+          </div>
+          <div class="legend">
+            <span><span class="glyph glyph-dot"></span> family of #0294</span>
+            <span><span class="glyph glyph-dust"></span> other machines</span>
+            <span><span class="glyph glyph-square"></span> family, change undone</span>
+            <span><span class="glyph glyph-band"></span> light band (≥9 refills)</span>
+            <span class="legend-right">click a machine to inspect · space play/pause · ← → step · U undo</span>
+          </div>
+        </section>
+
+        <section id="inspector" class="card inspector" hidden aria-live="polite"></section>
+
+        <section class="below-grid">
+          <article class="card code-card">
+            <div class="card-kicker">THE CHANGED COPY</div>
+            <h2>One instruction, at birth</h2>
+            <p class="code-meta" id="code-meta">
+              Machine #0294 · born tick 9 · parent #0237 · heading east · light 14/15 on its tile at the next tick.
+            </p>
+            <div class="code-listing" aria-label="Program of the changed copy">
+              <div class="code-row">
+                <span class="idx">00</span><span class="mn">MOVE</span><span class="gl">step forward — costs 2 charge</span>
+              </div>
+              <div class="code-row code-diff" id="slot1-row"></div>
+              <div class="code-row">
+                <span class="idx">02</span><span class="mn">JMP 0</span><span class="gl">jump back to instruction 0</span>
+              </div>
+              <div class="code-row dim">
+                <span class="idx">03–15</span><span class="mn">NOP</span><span class="gl">unused slots</span>
+              </div>
+            </div>
+            <p class="code-note" id="code-note"></p>
+            <p class="code-founder">
+              Founder program, shared by all 240 starters: <code>MOVE · TURN 3 · JMP 0</code> — a one-tile circle.
+            </p>
+          </article>
+
+          <article class="card prediction-card">
+            <div class="card-kicker">PREDICTION, THEN MEASUREMENT</div>
+            <h2>What should happen</h2>
+            <p id="prediction-text"></p>
+            <h3 class="table-title">
+              Measured over 600 ticks <span class="muted" id="outcome-note">from the same fork, identical inputs</span>
+            </h3>
+            <table class="outcome-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th class="col-kept">Change kept</th>
+                  <th class="col-undone">Change undone</th>
+                </tr>
+              </thead>
+              <tbody id="outcome-body"></tbody>
+            </table>
+            <div class="fresh-line" id="fresh-line"></div>
+          </article>
+        </section>
+
+        <section class="card how-card">
+          <div class="card-kicker">HOW TO READ THIS WORLD</div>
+          <ol class="how-grid">
+            <li>
+              <span class="how-num">1</span>
+              <div>
+                <h3>A band of light drifts east.</h3>
+                <p>
+                  One column per tick. Standing in it refills up to 6 charge per tick; every tick costs 1 upkeep. Machines that run
+                  out of charge vanish.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="how-num">2</span>
+              <div>
+                <h3>Actions spend charge; surplus makes a copy.</h3>
+                <p>
+                  Each machine runs up to 3 instructions per tick. A step costs 2. At 40 charge it copies a neighbour for 24 (the
+                  child gets 12); 12% of copies change exactly one instruction.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="how-num">3</span>
+              <div>
+                <h3>Nothing rewards the light.</h3>
+                <p>
+                  There is no instruction to sense light direction and no reward for interesting behaviour. The founders circle. A
+                  copy that stops turning simply happens to face the way the light moves.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <div class="more-row">
+            <button class="btn-secondary" id="open-evidence-2" type="button">Evidence, search counts & limitations</button>
+            <button class="btn-secondary" id="copy-recipe" type="button">Copy shareable recipe</button>
+            <button class="btn-secondary" id="goto-live-2" type="button">Launch a fresh live world</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="live-view" hidden>
+        <section class="hero">
+          <div class="kicker">LIVE WORLD · NOT EVIDENCE · FROZEN WORLD v1</div>
+          <h1 class="hero-title">Launch a world</h1>
+          <p class="hero-headline">Same rules, new weather. See if a copy stops turning before the light leaves.</p>
+          <p class="hero-deck">
+            This runs the frozen world live in a worker. Most seeds end in extinction — the founder circles, the band moves on,
+            and nobody copies in time. Occasionally a single changed instruction lets a family ride the front. Change a rule, pick
+            a seed, try again.
+          </p>
+        </section>
+
+        <section class="stage-card">
+          <div class="stage-top">
+            <div class="stage-meta" id="live-meta">seed 1 · mutation 12% · band radius 15 · front speed 1 tile/tick</div>
+            <div class="stage-clock"><span class="clock-label">TICK</span><span id="live-tick">0</span></div>
+          </div>
+          <div class="pane single">
+            <div class="pane-head">
+              <div class="pane-label">
+                <span class="glyph glyph-dot" aria-hidden="true"></span>
+                <span>LIVE WORLD</span>
+                <span class="pane-sub">mutated lineages in amber · founder stock in blue</span>
+              </div>
+              <div class="pane-stats" id="live-stats">—</div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-live" role="img" aria-label="Live world simulation"></canvas>
+              <div class="live-extinct" id="live-extinct" hidden>
+                <div class="extinct-title">Extinction.</div>
+                <p id="live-extinct-text">The last machine ran out of charge. The light keeps moving.</p>
+                <button class="undo-btn" id="live-restart-2" type="button">Launch again</button>
+              </div>
+            </div>
+          </div>
+          <div class="transport">
+            <div class="transport-group">
+              <button class="icon-btn" id="live-play-btn" aria-label="Pause live world" type="button"></button>
+              <button class="icon-btn" id="live-step-btn" aria-label="Step one tick" type="button">+1</button>
+              <button class="icon-btn" id="live-restart-btn" aria-label="Restart world" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7" />
+                  <path d="M3 4v5h5" />
+                </svg>
+              </button>
+            </div>
+            <div class="speed-group" role="group" aria-label="Live playback speed">
+              <button class="seg-btn live-speed active" data-mult="1" type="button">1×</button>
+              <button class="seg-btn live-speed" data-mult="2" type="button">2×</button>
+              <button class="seg-btn live-speed" data-mult="4" type="button">4×</button>
+            </div>
+            <div class="live-hud" id="live-hud">—</div>
+          </div>
+          <div class="live-controls">
+            <div class="control-block">
+              <label class="control-label" for="live-seed">Seed</label>
+              <div class="seed-row">
+                <input id="live-seed" class="seed-input" type="number" min="1" step="1" value="1" />
+                <button class="btn-secondary small" id="live-random-seed" type="button">Random</button>
+                <button class="undo-btn small" id="live-launch" type="button">Launch fresh world</button>
+              </div>
+            </div>
+            <div class="control-block">
+              <label class="control-label" for="live-mut"
+                >Mutation chance per copy <output id="live-mut-out">12%</output></label
+              >
+              <input id="live-mut" type="range" min="0" max="30" step="1" value="12" />
+            </div>
+            <div class="control-block">
+              <label class="control-label" for="live-radius"
+                >Light band radius <output id="live-radius-out">15</output>
+                <span class="muted">(width 31 of 72)</span></label
+              >
+              <input id="live-radius" type="range" min="7" max="21" step="1" value="15" />
+            </div>
+            <div class="control-block">
+              <div class="control-label">Front speed</div>
+              <div class="speed-group" role="group" aria-label="Front speed">
+                <button class="seg-btn live-speed-front active" data-front="1" type="button">1 tile/tick</button>
+                <button class="seg-btn live-speed-front" data-front="2" type="button">2 tiles/tick</button>
+              </div>
+              <p class="control-help">
+                At 2 tiles/tick a one-tile-per-tick runner cannot keep pace — the exhibit's own fresh-schedule test fails there too.
+              </p>
+            </div>
+            <div class="control-block share-block">
+              <button class="btn-secondary" id="live-copy-recipe" type="button">Copy live recipe link</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>PROMETHEUS · Exhibit 001 · frozen world v1</span>
+        <span
+          >local · static · deterministic · MIT licence ·
+          <a href="https://github.com/shitialo/prometheus" target="_blank" rel="noreferrer">source</a></span
+        >
+      </footer>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="evidence-drawer" class="drawer" aria-label="Evidence" hidden>
+      <div class="drawer-head">
+        <div>
+          <div class="card-kicker">ONE CLICK FROM THE CLAIM</div>
+          <h2>Evidence, controls & limitations</h2>
+        </div>
+        <button class="icon-btn" id="close-evidence" aria-label="Close evidence" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

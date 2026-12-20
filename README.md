@@ -1,16 +1,42 @@
 # PROMETHEUS
 
-A browser museum of things nobody programmed on purpose.
+**A browser museum of things nobody programmed on purpose.**
 
-**Exhibit 001 — The Riders.** A band of light sweeps across a small deterministic
-world. Machines spend charge to move; surplus charge makes a copy nearby, with one
-instruction occasionally changed. At tick 9 of seed 1, one copy's `TURN 3` became
-`WAIT`. Its family now keeps pace with the light front. Undo that one instruction
-and the trick disappears.
+**Exhibit 001 — The Riders.** A band of light sweeps across a small deterministic world.
+Machines spend charge to move; surplus charge makes a copy nearby, with one instruction
+occasionally changed. At tick 9 of seed 1, one copy's `TURN 3` became `WAIT`. Its family now
+keeps pace with the light front. Undo that one instruction and the trick disappears.
 
-- The app opens directly on the recorded replay: `npm install && npm run dev`
-- Verify everything from scratch: `npm run verify`
-- Full purpose, evidence, limitations and a 3-minute demo route: [GOALCUP.md](./GOALCUP.md)
+The app opens directly on the recorded replay (labelled as such) with one primary control:
+**Undo the change** — restoring the single edited instruction and running both histories side by
+side from the same fork. Scrub, step, inspect any machine's ancestry and program, open the
+evidence drawer, change rules and launch a fresh live world.
 
-All simulation is local, deterministic, static TypeScript. No accounts, no network,
-no runtime AI.
+- Local, static, deterministic TypeScript. No accounts, network, or runtime AI.
+- Shared headless simulation core + Web Worker + Canvas. MIT licence.
+
+## Run
+
+```bash
+npm ci
+npm run dev                 # http://127.0.0.1:5173
+# or production
+npm run build && npm run preview   # http://127.0.0.1:4173
+```
+
+## Verify from scratch
+
+```bash
+npm ci && npm run verify    # re-runs search, rebuilds snapshot, replays forks, fresh schedules/seeds
+npm test                    # 13 deterministic tests
+npm run verify:clean        # full clean-archive install check
+```
+
+Full purpose, evidence tables, limitations and a three-minute demo route: **[GOALCUP.md](./GOALCUP.md)**.
+Recovery notes: **[RECOVERY.md](./RECOVERY.md)**. Evidence: `evidence/search.json`,
+`evidence/validation.json`, `src/data/exhibit.json`.
+
+Rendered captures: `docs/screenshots/` (exhibit top, undo split, outcome cards, evidence verify,
+live world, mobile split).
+
+Repo: <https://github.com/shitialo/prometheus>

@@ -6247,7 +6247,8 @@
       "forkPassed": 5
     },
     "misses": {
-      "neutralMutationsInUnreachedSlots": 0,
+      "mutationEventsWithNoBandTime": 365,
+      "mutationEventsWithNoOffspring": 1398,
       "worldsExtinctBefore450": 35,
       "candidateEventsBelowRule": 1944,
       "forkCandidatesFailed": 0

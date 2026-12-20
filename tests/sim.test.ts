@@ -301,3 +301,25 @@ describe('featured fork and evidence', () => {
     expect(summary.failed).toEqual(['F5', 'F6']);
   });
 });
+
+describe('renderer replay data matches the headless fork', () => {
+  it('frames, meta and metrics from runBranchDetailed agree with runBranch', async () => {
+    const { runBranchDetailed } = await import('../src/sim/replay');
+    const recipe = (exhibit as any).recipe;
+    const snap = captureForkSnapshot({ seed: recipe.seed, tick: recipe.forkTick, childId: recipe.childId });
+    for (const restore of [false, true]) {
+      const plain = runBranch(snap, recipe.childId, recipe.window, restore);
+      const detailed = runBranchDetailed(snap, recipe.childId, recipe.window, restore);
+      expect(detailed.metrics).toEqual(plain.metrics);
+      expect(detailed.trace).toEqual(plain.trace);
+      expect(detailed.frames.length).toBe(plain.trace.length);
+      expect(Object.keys(detailed.meta).length).toBeGreaterThan(0);
+      expect(detailed.meta[String(recipe.childId)].tag).toBe(1);
+      // every living machine in every frame has metadata
+      for (const f of detailed.frames) {
+        expect(f.ids.length).toBe(f.n);
+        for (let i = 0; i < f.n; i++) expect(detailed.meta[String(f.ids[i])]).toBeDefined();
+      }
+    }
+  });
+});

@@ -1,0 +1,367 @@
+# PROMETHEUS — GOALCUP
+
+**A browser museum of things nobody programmed on purpose.**
+Exhibit 001: **The Riders** — one changed instruction, one family that keeps pace with a moving band of light.
+
+- Live app (static): open the built `dist/index.html` via `npm run preview`, or `npm run dev`
+- Repo: <https://github.com/shitialo/prometheus>
+- Verify everything from scratch: **`npm ci && npm run verify`**
+- Licence: MIT (`LICENSE`)
+
+---
+
+## 1. Purpose
+
+PROMETHEUS is a small, deterministic world of tiny programs, built to let one real,
+reproducible surprise be discovered, challenged, and exhibited without hand-waving.
+
+The world starts with 240 copies of a founder program: `MOVE · TURN 3 · JMP 0` — a one-tile
+circle. A soft band of light drifts east one column per tick. Standing in light refills charge;
+living costs upkeep; moving costs charge; at 40 charge a machine copies a neighbour for 24 (the
+child gets 12), and 12% of copies change exactly one instruction. There is no light-sensing
+direction instruction, no reward for anything, and no scripted discovery. Extinction is the
+normal outcome.
+
+The exhibit is what the field search actually found: at **seed 1, tick 9**, a copy was born with
+slot 1 changed from `TURN 3` to `WAIT`. It never turns again, so it keeps the eastward heading it
+was born with and steps once per tick — exactly the speed of the light band. Its family rides the
+band for the rest of the 600-tick window. **Undo that one instruction** (restore `TURN 3`), run
+both histories from the same fork with identical inputs, and the family circles on the spot, loses
+the light and goes extinct at +30 ticks.
+
+The app opens directly on that recorded replay (labelled **RECORDED REPLAY**), with one primary
+control: **Undo the change**. Within 30 seconds a visitor sees the kept family bloom while the
+undone family dies, with a code diff, plain-language prediction, and measured outcome one click
+away.
+
+---
+
+## 2. Quick start (exact commands)
+
+Requirements: Node.js 22+ and npm (developed on Node 22.23.2 / npm 10.9.8, Linux x86-64).
+No accounts, no network at runtime, no runtime AI, no paid services.
+
+```bash
+# from a clean checkout
+npm ci                 # locked dependencies (package-lock.json)
+npm run dev            # http://127.0.0.1:5173  (static app + module worker)
+```
+
+Production build & local static preview:
+
+```bash
+npm run build          # tsc --noEmit && vite build -> dist/
+npm run preview        # http://127.0.0.1:4173
+```
+
+The built `dist/` is a self-contained static site (HTML + JS + CSS + worker chunk, ~200 KB
+uncompressed / ~40 KB gzip: 145 kB app JS, 13 kB worker, 21 kB CSS, 18 kB HTML). Open it from any
+static file server; no backend.
+
+---
+
+## 3. Verification from scratch
+
+```bash
+npm ci && npm run verify
+```
+
+`npm run verify` (`scripts/verify.ts`, ~2 s) exits non-zero on any mismatch and checks:
+
+1. **Frozen world** — `WORLD_VERSION`, params and schedule match `evidence/search.json`; founder
+   program is `MOVE · TURN 3 · JMP 0`.
+2. **Re-run the field search** (seeds 1–40, 450 ticks each) and compare counts, misses, the
+   selected candidate, every fork-tested candidate's metrics and snapshot hash with
+   `evidence/search.json`.
+3. **Reproduce the featured moment** from seed 1 + fork tick 9 + child id 294: rebuild the fork
+   snapshot, hash it (expect `7a6d3e91b553c639`), compare with the bundled snapshot, confirm the
+   child's birth edit (`slot 1: TURN 3 → WAIT`) and that the child differs from the founder in
+   exactly that one slot.
+4. **Fork & determinism** — run kept and restored branches twice each; final hashes and trace
+   hashes agree; the two fork starts differ in exactly one instruction slot and no other state.
+5. **Measured outcome** — kept family alive at 600, ≥ 3× restored band-ticks, restored extinct by
+   +150, metrics and trace hashes equal to the record.
+6. **Controls** — unchanged-copy control (instruction restored, mutation disabled) and seed-1
+   founder-only control (mutation disabled) match the record.
+7. **Fresh light schedules** (F0–F6) — re-run all seven, compare numbers and pass/fail; assert the
+   two recorded failures (F5, F6 — front speed 2) are still failures.
+8. **Fresh-seed replication** — re-run seeds 101–120 (not used in search) and match the recorded
+   counts (16/20 extinct, 4 survivors, 4 candidates, 4 forks passed).
+9. **Build artifacts** — reports `dist/index.html` if present.
+
+Other useful checks:
+
+```bash
+npm test               # 13 unit tests (Vitest): determinism, charge conservation, bounded execution, light, extinction/restart, copy cost, fork/diff, fresh schedules, replay-data parity
+npm run verify:clean   # git archive HEAD -> temp dir -> npm ci -> npm test -> npm run build -> npm run verify
+npm run search         # re-run field search, rewrite evidence/search.json
+npm run freeze         # re-run fork challenge + fresh schedules + fresh seeds, rewrite evidence/validation.json
+npm run exhibit        # rebuild src/data/exhibit.json from evidence + snapshot
+```
+
+Rebuilding evidence from scratch (deterministic, ~3 s total):
+
+```bash
+npm run search && npm run freeze && npm run exhibit && npm test && npm run build && npm run verify
+```
+
+---
+
+## 4. The exhibit & its evidence
+
+### 4.1 Featured fork (the whole claim)
+
+| | Change kept (`WAIT`) | Change undone (`TURN 3`) |
+|---|---:|---:|
+| Family machine-ticks in light (≥ 9) | **122,927** | **12** |
+| Family alive at end of 600-tick window | **479** | **0** |
+| Family extinct at | — | **+30 ticks** |
+| Family births during window | 3,991 | 0 |
+| Whole world population at end | 479 | 0 |
+| Branch final hash | `9811475b3a1bd737` | `6da37bd548cbe409` |
+| Branch trace hash | `2d2da6e5` | `12fa9f5d` |
+
+- Recipe: `prometheus-1;seed=1;tick=9;child=294;slot=1;from=515;to=768;window=600`
+- Fork snapshot: tick 9, 295 machines, hash `7a6d3e91b553c639`; child #0294 at (12, 27),
+  heading east, light 14/15 on its next tick; parent #0237.
+- One-instruction difference: `from = 515` (`TURN 3` — turn left 90°), `to = 768` (`WAIT` — end
+  the turn immediately). Fork starts are byte-identical except that one slot in the child.
+- Same RNG state, same light schedule (`speed 1, phase 0, radius 15, bands 1`), same all other
+  machines; only the child's copied instruction is restored in branch B.
+
+### 4.2 Prediction (written before the fork runs, then measured)
+
+> The changed copy inherited an eastward heading. With TURN 3 replaced by WAIT it never turns; it
+> steps once per tick, exactly the speed of the light front, so it should stay inside the band and
+> keep copying. Its family should still be alive at the end of 600 ticks. Restoring TURN 3 should
+> make the family circle on the spot, lose the front, and die out within a few dozen ticks.
+
+Outcome: kept 479 alive / 122,927 light-ticks; restored extinct at +30 ticks with 12 light-ticks.
+Matched.
+
+### 4.3 Field search (seeds 1–40, 450 ticks, frozen world)
+
+Before fresh trials, the world was tuned openly (band radius 15, start charge 36, initial
+population 240, mutation rate 12%) and frozen as `prometheus-1`. Then the search was run and its
+selection rule applied mechanically:
+
+> First-generation single-instruction mutations whose pure lineage persists (span ≥ 150 ticks,
+> ≥ 150 band-ticks, ≥ 1 living descendant at the 450-tick search end) are ranked by band-ticks
+> then living descendants; the top 12 are fork-tested for 600 ticks. A fork passes when the kept
+> branch has ≥ 1 living descendant at the end, kept band-ticks ≥ 3× restored band-ticks, and the
+> restored lineage goes extinct within 150 ticks. The highest-contrast passing fork wins.
+
+| Search count | Value |
+|---|---:|
+| Worlds (seeds 1–40) | 40 |
+| Worlds extinct before tick 450 | 35 |
+| Worlds surviving | 5 |
+| Total births observed | 16,352 |
+| Mutation events | 1,949 |
+| Mutation events that never spent a tick in light | 365 |
+| Mutation events that never produced a copy | 1,398 |
+| Mutation events below the persistence rule | 1,944 |
+| First-generation candidates under the rule | 5 |
+| Fork-tested candidates | 5 |
+| Forks passed | 5 |
+| Founder-only control (mutation disabled) | 40/40 worlds extinct, mean extinction tick 50.15, mean 131.1 births |
+
+All five passing candidates are the same class of event — slot 1 loses its turn — discovered
+independently in different seeds:
+
+| Seed | Tick | Slot | Change | Kept band-ticks | Undone band-ticks | Kept alive at 600 |
+|---:|---:|---:|---|---:|---:|---:|
+| 23 | 9 | 1 | `TURN 3 → JEQ 7, 1` | 113,753 | 15 | 480 |
+| **1** | **9** | **1** | **`TURN 3 → WAIT`** | **122,927** | **12** | **479** |
+| 33 | 3 | 1 | `TURN 3 → NOP` | 104,357 | 11 | 480 |
+| 39 | 2 | 1 | `TURN 3 → LOAD B, 9` | 33,210 | 10 | 480 |
+| 16 | 27 | 1 | `TURN 3 → LIGHT B` | 49,692 | 3 | 478 |
+
+Seed 1 won the pre-registered rule on highest contrast (122,915 band-ticks).
+
+### 4.4 Fresh light schedules (challenge after freeze)
+
+Same fork snapshot and child; the schedule is re-aligned so the primary band is at the same
+column on the fork tick, then varied. Pass = kept alive at 600, kept band-ticks ≥ 3× undone,
+restored extinct within 150 ticks.
+
+| ID | Schedule | Kept band-ticks | Kept alive | Undone band-ticks | Undone alive | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| F0 | radius 15, speed 1, one band | 122,927 | 479 | 12 | 0 | PASS |
+| F1 | radius 11, speed 1 | 101,117 | 478 | 11 | 0 | PASS |
+| F2 | radius 13, speed 1 | 104,139 | 480 | 11 | 0 | PASS |
+| F3 | radius 17, speed 1 | 117,833 | 480 | 14 | 0 | PASS |
+| F4 | two bands, radius 13, speed 1 | 61,633 | 332 | 11 | 0 | PASS |
+| F5 | radius 15, **speed 2** | 10 | 0 | 7 | 0 | **FAIL** |
+| F6 | two bands, radius 17, **speed 2** | 543 | 2 | 287 | 1 | **FAIL** |
+
+**5 / 7 pass; 2 fail.** The failures are honest and informative: at two tiles per tick a
+one-tile-per-tick runner cannot keep pace with the front, so the trick disappears. The effect is
+a speed match plus selection, not light-following or sensing.
+
+### 4.5 Fresh-seed replication (not used in search or selection)
+
+Seeds 101–120 with the frozen world: 16/20 worlds went extinct before the search window closed,
+4 survived, 4 first-generation candidates appeared, and **4/4 fork tests passed** (e.g. seed 104:
+`TURN 3 → LOAD A, 4`, kept 61,989 band-ticks vs restored 10, restored extinct at +24; seed 112:
+`TURN 3 → CHARGE B`, kept 76,050 vs 11, extinct at +27; seed 118: `TURN 3 → CHARGE A`). Same
+phenomenon, new weather — reproducible, not guaranteed.
+
+### 4.6 Determinism & controls
+
+- Identical runs: kept branch final hash repeated `9811475b3a1bd737`, trace hash repeated
+  `2d2da6e5`; restored branch final hash repeated `6da37bd548cbe409`, trace hash repeated
+  `12fa9f5d`; snapshot replay hash `7a6d3e91b553c639` reproduced on every run.
+- Identical-branch test: two kept runs and two restored runs agree bit-for-bit; a fork where both
+  branches are kept is identical (see `npm test` / `npm run verify`).
+- Unchanged-copy control (restore `TURN 3`, mutation disabled): 12 light-ticks, extinct at +30,
+  whole world empty — restoring the one instruction alone removes the trick.
+- Founder-only control at seed 1 (mutation disabled): 113 births, extinct at tick 49.
+
+Raw files: `evidence/search.json`, `evidence/validation.json`, `src/data/exhibit.json` (the
+shipped record — also downloadable from the in-app Evidence drawer).
+
+---
+
+## 5. The world (frozen `prometheus-1`)
+
+Shared headless core in `src/sim/` (pure TypeScript, integer arithmetic, no DOM/network). Same core
+runs in Node scripts/tests and in the browser Web Worker.
+
+| Rule | Value |
+|---|---|
+| Grid | 72 × 40 torus (vertical bands, light depends on x) |
+| Light | one soft vertical band, radius 15, drifting east 1 col/tick; refill `1 + floor(light/3)` up to 6/tick |
+| Upkeep | 1 charge/tick; charge ≤ 0 → machine vanishes |
+| Execution bound | 3 instructions per machine per tick |
+| Step | `MOVE` costs 2 (blocked by an occupied tile → stays, pays 0) |
+| Reproduction | automatic at charge ≥ 40: parent pays 24, child placed on a free ring-1/ring-2 tile with 12 charge (12 dissipated) |
+| Mutation | 12% of copies replace exactly one of 16 instructions (uniform opcode 0–15, uniform argument, canonicalised; always differs from the old instruction) |
+| Population cap | 480 living machines; copies blocked when full |
+| Founder stock | 240 machines, random tiles/headings, 36 charge, program `MOVE · TURN 3 · JMP 0` |
+| Registers | A, B = 0–15; `CHARGE` reads `charge >> 2`; `LIGHT` reads current tile (0–15) |
+
+Instruction set (16 opcodes, one 16-bit word each: opcode byte + argument byte):
+
+`NOP · MOVE · TURN arg&3 (0 straight, 1 right, 2 around, 3 left) · WAIT · LIGHT A/B · CHARGE A/B ·
+LOAD A/B, imm · ADD A,B · SUB A,B · JMP t · JGT t,imm · JEQ t,imm · JLT t,imm`
+
+There is **no** instruction for sensing light direction, no gradient, no reward, no scripted
+behaviour, no copy instruction (copying is a consequence of surplus charge).
+
+RNG: mulberry32 over a scrambled seed; every draw (placement, heading, mutation slot/opcode/arg,
+spawn tile) is integer-only and part of the snapshot state.
+
+Rendering: Canvas 2D + Web Worker. The worker records both branches (frames, ancestry metadata,
+trace, metrics) and streams live worlds; the main thread draws light band, graticule, batched
+trails (6 alpha buckets, 30-tick fade), shape+colour symbology (amber filled dot = kept family,
+cyan hollow square = family with change undone, blue dust = other machines) and handles the
+timeline, inspector, and evidence drawer.
+
+---
+
+## 6. Three-minute demo route
+
+0:00 — Open the app. It lands on **Exhibit 001 · The Riders**, a labelled **recorded replay**
+from seed 1, already playing. Note the founder program (`MOVE · TURN 3 · JMP 0`) and the moving
+light band; the amber family of #0294 grows as the band sweeps east.
+
+0:20 — Press **Undo the change**. The stage splits into **MUTATION KEPT** and **CHANGE UNDONE**;
+both histories restart at the fork (tick 9) and play synchronised. The code card flips slot 1
+from `WAIT` to `TURN 3 (restored)`; the amber family blooms, the cyan family circles and is gone
+by +30 ticks. Watch the light-ticks counters diverge.
+
+0:50 — Scrub the timeline to tick 95 / 150 / 600, press step ±1, slow to 0.5×. Click any machine
+to inspect its id, ancestry, birth edit and program (try #0294 in each pane). Tick "dim other
+lineages" off to see founder stock.
+
+1:20 — Read the measured outcome table: 122,927 vs 12 family light-ticks; 479 vs 0 alive at 600;
+extinction at +30; whole world empty in the undone branch.
+
+1:40 — Open **Evidence** (nav or the button). Press **Verify replay in this browser** — five PASS
+lines appear in ~0.5 s (snapshot hash, determinism of both branches, recorded outcome, fresh
+schedules 5/7 with F5/F6 as honest failures). Skim the field search counts, selection rule, all
+five passing candidates, fresh schedules table, fresh seeds 101–120, controls, limitations.
+
+2:15 — Press **Copy shareable recipe** (URL hash encodes seed/version/fork tick/child/slot/window).
+Optionally edit the hash to another candidate (e.g.
+`#replay=prometheus-1;seed=33;tick=3;child=278;slot=1;from=515;to=0;window=600`) — the app
+re-simulates that recipe in the worker and shows its fork.
+
+2:35 — Click **Live world**. The frozen rules start in a worker with seed 1, amber = mutated
+lineages. Change seed to 2 → extinction overlay at tick ~53; launch again / pick another seed;
+change mutation chance, band radius (width readout), front speed 2 (watch why the trick fails
+there); share the live recipe link.
+
+2:55 — `npm ci && npm run verify` in the repo prints ALL CHECKS PASSED (repeatable from scratch,
+~2 s), and `npm run verify:clean` repeats it from a fresh archive checkout.
+
+---
+
+## 7. Limitations & hostile-reviewer notes
+
+- **Speed match, not phototaxis.** The mutation does not sense light; it removes turning. The
+  report's failures (F5, F6) show the effect breaks at front speed 2. Do not claim the family
+  "follows" light.
+- **Rare, not universal.** 35/40 search seeds go extinct before tick 450; only 5 produce a
+  qualifying family. Fresh seeds 101–120: 4/20 survivors, 4/4 fork tests passed. The winner was
+  selected by a pre-registered rule from all passing candidates (all five are disclosed).
+- **Finite window.** "Alive at end" means at fork + 600 ticks, at the 480-machine cap — not
+  forever; the kept world is crowded.
+- **Simple heredity.** One parent, one fixed uniform mutation kernel, no recombination, no
+  self-modifying code, 16 fixed slots, 3 executed instructions per tick.
+- **Curated world.** 72×40 torus, fixed energy numbers, one band shape, automatic copying. Tuning
+  was open (radius 15, start charge 36, population 240, mutation 12%) and frozen before fresh
+  schedules/seeds; the search seeds and fresh seeds are disjoint.
+- **Fork state.** The fork happens at the end of the birth tick (both parent and child present,
+  same RNG state). Branch B edits only the child's copied instruction; siblings and the rest of the
+  world are identical. Later mutations in each branch are part of the run; kept branch finishes
+  with 479 descendants of #0294 out of 479 total, restored branch ends empty.
+- **Single instruction class.** All five search candidates happen to disable the founder's turn.
+  That is the finding, not a hidden search bias: the mutation kernel is uniform over opcodes and
+  arguments; the rule only rewards lineage persistence in light.
+- **No runtime AI, no network, no accounts, no telemetry.** Static bundle; fonts are system
+  stacks; all data is bundled or computed locally.
+
+---
+
+## 8. Repository map
+
+```
+index.html               static app shell
+src/sim/                 shared headless core (pure TS, integer deterministic)
+  isa.ts                 16-opcode ISA, disassembly, plain-language glosses
+  config.ts              FROZEN world v1 constants (prometheus-1)
+  rng.ts                 mulberry32 + seed mixing
+  world.ts               light function, founder, createWorld
+  sim.ts                 stepWorld (charge, bounded execution, auto-copy, mutation)
+  fork.ts                runBranch / runFork / captureForkSnapshot / aligned schedules
+  replay.ts              runBranchDetailed (frames + ancestry metadata for the renderer)
+  snapshot.ts            serialize / restore / deterministic hashes
+src/worker/sim.worker.ts Web Worker: exhibit replay recording, in-browser verify, live worlds
+src/ui/main.ts           app state, playback, undo split, inspector, live controls, evidence drawer, hash routing
+src/ui/render.ts         Canvas renderer (night atlas, light band, trails, shape symbology, hit test)
+src/styles.css           dark museum styling, responsive, reduced-motion support
+src/data/exhibit.json    generated exhibit record (snapshot, recipe, outcome, verification, search summary)
+scripts/search.ts        field search + pre-registered rule + fork tests -> evidence/search.json
+scripts/freeze-validate.ts  fork challenge, controls, fresh schedules, fresh seeds -> evidence/validation.json
+scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
+scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
+scripts/clean-install-check.sh  git archive -> npm ci -> test -> build -> verify
+tests/sim.test.ts        13 deterministic unit/evidence tests
+evidence/*.json          raw search & validation records
+docs/screenshots/        rendered UI captures used for QA:
+                         01-exhibit-top.png · 02-undo-split.png · 03-outcome-cards.png
+                         04-evidence-verify.png · 05-live-seed1.png · 06-mobile-split.png
+GOALCUP.md, RECOVERY.md  this document + brief recovery notes
+```
+
+---
+
+## 9. Closing status
+
+- Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
+- Final gates: `npm ci`, `npm test` (13 tests), `npm run build`, `npm run verify` (all checks
+  passed), `npm run verify:clean` (fresh archive checkout), browser QA at 1440×1000 and 390×844
+  with no console errors, no horizontal overflow, worker replay ≈ 110–140 ms, split-view redraw
+  ≈ 5 ms at the population cap (after warm-up).

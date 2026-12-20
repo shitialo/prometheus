@@ -1,7 +1,7 @@
 {
   "worldVersion": "prometheus-1",
   "generatedBy": "scripts/search.ts",
-  "runtimeMs": 586,
+  "runtimeMs": 640,
   "frozen": {
     "params": {
       "stepBudget": 3,
@@ -97,7 +97,8 @@
       "forkPassed": 5
     },
     "misses": {
-      "neutralMutationsInUnreachedSlots": 0,
+      "mutationEventsWithNoBandTime": 365,
+      "mutationEventsWithNoOffspring": 1398,
       "worldsExtinctBefore450": 35,
       "candidateEventsBelowRule": 1944,
       "forkCandidatesFailed": 0

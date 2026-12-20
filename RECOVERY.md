@@ -1,0 +1,66 @@
+# PROMETHEUS — brief recovery notes
+
+If something is off, these are the things that actually matter. Keep it short.
+
+## Where the truth lives
+
+- **Frozen world constants:** `src/sim/config.ts` (`WORLD_VERSION = 'prometheus-1'`). Changing any
+  number here invalidates every hash and evidence file. Do not edit casually.
+- **Evidence pipeline (in order):**
+  1. `npm run search` → `evidence/search.json` (seeds 1–40, 450 ticks, selection rule, candidate forks)
+  2. `npm run freeze` → `evidence/validation.json` (featured fork, controls, fresh schedules F0–F6, fresh seeds 101–120)
+  3. `npm run exhibit` → `src/data/exhibit.json` (bundled snapshot + record used by the app)
+  4. `npm test && npm run build && npm run verify`
+- **Never hand-edit** `src/data/exhibit.json` or pass/fail flags in evidence JSON. Regenerate; the
+  scripts are deterministic.
+
+## If a hash or check differs
+
+1. Confirm you are on the committed tree and ran `npm ci` (locked deps; Node 22+).
+2. `npm run search` should reproduce counts `{worlds:40, worldsExtinct:35, totalBirths:16352,
+   totalMutations:1949, forkPassed:5}` and selected `seed 1, tick 9, child 294, slot 1,
+   515→768 (TURN 3 → WAIT)`. If not, config or core changed (floating point crept in? loop order
+   changed?).
+3. `npm run freeze && npm run exhibit` restores exact `evidence/validation.json` and
+   `src/data/exhibit.json`. Snapshot hash must be `7a6d3e91b553c639`.
+4. `npm run verify` exits non-zero on any mismatch and names the failing section.
+
+## Browser / rendering gotchas discovered during QA
+
+- In the automated browser harness the page can report `document.hidden = true`; `requestAnimationFrame`
+  then only advances when a screenshot forces a frame. Playback logic is fine in a visible tab.
+  For deterministic QA use `window.__prom.pause()` / `seek(t)` — `seek()` redraws synchronously.
+- `html { scroll-behavior: smooth }` makes `window.scrollTo` animate; for test scripts set
+  `document.documentElement.style.scrollBehavior = 'auto'` first.
+- Hash navigation does not reload a document. The app listens for `hashchange` and re-routes
+  (`#replay=...` re-simulates from seed/tick in the worker; `#live=...` launches a live world).
+  `loadExhibit()` updates the address bar with `history.replaceState` so the URL is always a
+  shareable recipe.
+- The worker module URL is bundled by Vite (`new Worker(new URL('../worker/sim.worker.ts',
+  import.meta.url), {type:'module'})`). Check the production **preview** build too, not only dev.
+- Live speed multiplier is a worker-side multiplier (`speedMult`), base 14 ticks/s. If you touch
+  live messages, keep `liveStart/liveSetSpeed/liveResume` using `speedMult` — an earlier version
+  passed multiplied `ticksPerSecond` and double-applied 2× after pause/resume.
+- Evidence drawer buttons: clipboard access can be denied in headless browsers; `copyText()` falls
+  back to a toast showing the text. Downloads use Blob URLs.
+
+## Known delicate spots
+
+- `src/sim/sim.ts`: order is light+upkeep → bounded execution → auto-copy; deaths freed from `occ`
+  immediately; newborns appended after compaction and do not act until next tick. Charge
+  conservation invariant is asserted per tick in tests (`initial + gained - upkeep - moveSpent -
+  copyDissipated - deadCharge == sum(living charge)`).
+- `src/sim/replay.ts` must stay metric-identical to `src/sim/fork.ts` (test covers this).
+- `src/ui/main.ts` bindings: `renderDrawer()` uses `EX.search.passingCandidates` (exhibit.json)
+  while counts/misses come from `evidence/search.json` — both are bundled; if you rename fields,
+  update the drawer template and `scripts/verify.ts` together.
+- `runFork` window is 600; the UI timeline is offset `0..600` from fork tick 9 (absolute tick =
+  9 + offset).
+
+## Rollback
+
+Every milestone was committed and pushed to `https://github.com/shitialo/prometheus`. If a change
+breaks the build, `git checkout <last-good-commit> -- .` or hard-reset to the last commit where
+`npm ci && npm test && npm run build && npm run verify` passed. The core evidence chain
+(`src/sim` + `scripts` + `evidence` + `src/data/exhibit.json`) is self-contained and independent
+of the UI.

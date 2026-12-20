@@ -14,10 +14,10 @@
     "freeze": "tsx scripts/freeze-validate.ts",
     "exhibit": "tsx scripts/build-exhibit.ts",
     "verify": "tsx scripts/verify.ts",
-    "verify:clean": "tsx scripts/verify.ts --clean"
+    "verify:clean": "bash scripts/clean-install-check.sh"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "26.6.12",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vite": "8.4.4",

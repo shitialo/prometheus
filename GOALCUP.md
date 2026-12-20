@@ -393,6 +393,7 @@ scripts/build-exhibit.ts build src/data/exhibit.json from evidence + snapshot
 scripts/verify.ts        from-scratch verification (exit non-zero on mismatch)
 scripts/survey.ts        optional extended survey (seeds 201–400) -> evidence/survey.json
 scripts/clean-install-check.sh  git archive -> npm ci -> test -> byte-identical evidence rebuild -> build -> verify
+.github/workflows/ci.yml  GitHub Actions: npm ci -> test -> build -> verify on push/PR
 tests/sim.test.ts        17 deterministic unit/evidence tests
 evidence/*.json          raw search, validation & survey records
 docs/screenshots/        rendered UI captures used for QA (refreshed from the final build):

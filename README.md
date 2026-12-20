@@ -2,6 +2,8 @@
 
 **A browser museum of things nobody programmed on purpose.**
 
+[![ci](https://github.com/shitialo/prometheus/actions/workflows/ci.yml/badge.svg)](https://github.com/shitialo/prometheus/actions/workflows/ci.yml)
+
 ![PROMETHEUS — Exhibit 001: Undo the change, side-by-side replay](docs/screenshots/02-undo-split.png)
 
 **Exhibit 001 — The Riders.** A band of light sweeps across a small deterministic world.

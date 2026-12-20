@@ -408,7 +408,9 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
 ## 9. Closing status
 
 - Working build at every milestone; pushed to <https://github.com/shitialo/prometheus>.
-- Milestone tag **v1.0.0** and GitHub release: <https://github.com/shitialo/prometheus/releases/tag/v1.0.0>.
+- Milestone tags and GitHub releases: **v1.0.0** (core exhibit & evidence) at
+  <https://github.com/shitialo/prometheus/releases/tag/v1.0.0> and **v1.0.1** (responsive, a11y
+  and robustness polish) at <https://github.com/shitialo/prometheus/releases/tag/v1.0.1>.
 - Fresh clone from GitHub (commit `437bbed`) re-checked on a clean machine path: `npm ci` (44
   packages), `npm test` 17/17, `npm run build`, `npm run verify` ALL CHECKS PASSED, and
   `npm run verify:clean` exit 0 — the public repo alone is sufficient to reproduce everything.

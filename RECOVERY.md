@@ -76,6 +76,10 @@ If something is off, these are the things that actually matter. Keep it short.
 
 ## Accessibility & hosting checks
 
+- Palette contrast on `--bg #050810` / `--panel-solid #0a1220`: ink 16.4/15.4, ink-2
+  11.6/10.9, muted 6.7/6.3, **faint 5.6/5.2** (must stay ≥ 4.5 for the 10–12 px footer/labels),
+  amber 12.8/11.9, cyan 11.4/10.7, good 11.8/11.0. If you darken `--faint` below ~#73809a it falls
+  under WCAG AA for normal text.
 - Vite is configured with `base: './'` (`vite.config.ts`) so `dist/` works at any sub-path. If the
   worker fails to load after deployment, check that the relative `assets/sim.worker-*.js` URL is
   reachable from the page path (do not hard-code a leading `/`).

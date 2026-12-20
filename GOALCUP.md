@@ -414,7 +414,7 @@ GOALCUP.md, RECOVERY.md  this document + brief recovery notes
   1366×768 the Undo control sits at y 338–393 and 302 px of canvas is visible above the fold).
   A DOM audit found zero unnamed buttons/inputs, duplicate ids or unlabeled canvases; an
   axe-core audit reported **0 violations** across the exhibit, split+inspector, evidence drawer
-  and live world; there are zero external resource requests; sub-path hosting was verified under
+  and live world; WCAG contrast computed for the palette (faint text 5.6:1 on bg / 5.2:1 on panel); there are zero external resource requests; sub-path hosting was verified under
   `/sub/`; shared-recipe reload and invalid-recipe fallback both work; live history is bounded at
   120 frames; `prefers-reduced-motion: reduce` loads paused at tick 0 with Play and resumes on
   explicit press; mobile 390×844 is overflow-free in exhibit, split and live states; worker
